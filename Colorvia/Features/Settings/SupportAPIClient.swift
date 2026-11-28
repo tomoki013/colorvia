@@ -236,3 +236,26 @@ struct SupportAPIClient: Sendable {
     }
   }
 }
+
+/// What a map-error report carries besides the sender's own words. Built
+/// from the screen the report was opened on, so the operator can see which
+/// country's data to look at. It names the map, never what the person has
+/// recorded on it.
+enum MapIssueReportContext {
+  static func make(
+    countryCode: String,
+    countryName: String,
+    regionalMapRegionCount: Int?
+  ) -> String {
+    var lines = [
+      "Map issue report",
+      "Country: \(countryCode) (\(countryName))",
+    ]
+    if let regionalMapRegionCount {
+      lines.append("Regional map: \(regionalMapRegionCount) regions")
+    } else {
+      lines.append("Regional map: none")
+    }
+    return lines.joined(separator: "\n")
+  }
+}

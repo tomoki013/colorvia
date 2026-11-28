@@ -38,6 +38,7 @@
 		47285FC06CBDAD3469AC23B9 /* SupportAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5B9798EDA56165F498E090F /* SupportAPIClient.swift */; };
 		47CB5430C115CC15A647DC3C /* WorldMapStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA63DB3C3DBCE86665B054CD /* WorldMapStore.swift */; };
 		47DF61942BF18441C3FBEEE5 /* FileVisitStateRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = A73CFE93E0B2158A4FF2BD1E /* FileVisitStateRepository.swift */; };
+		49742FFC41748C4A3E4467FF /* RemoveAdsOfferView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC29D4D50DD68AF4F675FCDB /* RemoveAdsOfferView.swift */; };
 		5903E5F8BC59AF93449426C5 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F07E87D5E4AB5178114D283 /* L10n.swift */; };
 		5A08402A5DF3E925628C0019 /* CountryPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 860D0D68DBF538BC1C34B550 /* CountryPickerView.swift */; };
 		5AE911E2D9607239FE8C8739 /* france-map.json in Resources */ = {isa = PBXBuildFile; fileRef = E5C3A8AE91C7619DF148C066 /* france-map.json */; };
@@ -84,6 +85,7 @@
 		C23C6550AFF97FF5BC3A5443 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25B0A607ED04D3FED250D616 /* AppState.swift */; };
 		C350A745A140F98A6C496E96 /* sg-map.json in Resources */ = {isa = PBXBuildFile; fileRef = 3875E4FAE474E54CD330151C /* sg-map.json */; };
 		C47E5C58AAB415459B07284B /* SubdivisionShareSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7197F600ED1B069ADCC17D8 /* SubdivisionShareSheet.swift */; };
+		C7FB4A29A4F948DDAF3C7AB6 /* ReportMapIssueLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0B3493C17D91A9DE3C8A0E7 /* ReportMapIssueLink.swift */; };
 		C9B8772C926FAC3985ED0710 /* SubdivisionListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B09303E4CFE941F03903F84D /* SubdivisionListView.swift */; };
 		CEDD8179EEF2CD96199C0A8E /* JapanMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C0657E346137DAB2461126A /* JapanMapView.swift */; };
 		D24326D76E24A2683A1B005B /* sg-subdivisions.json in Resources */ = {isa = PBXBuildFile; fileRef = D630418794DFB4EB9FD2FDB2 /* sg-subdivisions.json */; };
@@ -187,6 +189,7 @@
 		9CEEE051D57ED64054C2E3FD /* ColorviaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorviaApp.swift; sourceTree = "<group>"; };
 		9F7432E1D1B0C7F76039CE60 /* VisitDataDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitDataDocument.swift; sourceTree = "<group>"; };
 		A01FF43388363773DBF4E2A1 /* PurchaseManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurchaseManager.swift; sourceTree = "<group>"; };
+		A0B3493C17D91A9DE3C8A0E7 /* ReportMapIssueLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportMapIssueLink.swift; sourceTree = "<group>"; };
 		A2CE52F38EFB09EDF7645224 /* LegalDocumentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegalDocumentView.swift; sourceTree = "<group>"; };
 		A73CFE93E0B2158A4FF2BD1E /* FileVisitStateRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileVisitStateRepository.swift; sourceTree = "<group>"; };
 		A9A117E1C8E09450D9A13433 /* PlaceSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceSearch.swift; sourceTree = "<group>"; };
@@ -217,6 +220,7 @@
 		DF641294B6B841D569BC7C8C /* th-map.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "th-map.json"; sourceTree = "<group>"; };
 		E4BE1AA59C3E2E148B13FC6C /* AppRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRoute.swift; sourceTree = "<group>"; };
 		E5C3A8AE91C7619DF148C066 /* france-map.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "france-map.json"; sourceTree = "<group>"; };
+		EC29D4D50DD68AF4F675FCDB /* RemoveAdsOfferView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoveAdsOfferView.swift; sourceTree = "<group>"; };
 		EDADC84FBBCB487FE09319A7 /* ColorviaUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ColorviaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EE1BD3F91D2987B8D1824934 /* Colorvia.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Colorvia.entitlements; sourceTree = "<group>"; };
 		EEF05AA7C7839AE5D18E6F34 /* FranceMapScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FranceMapScreen.swift; sourceTree = "<group>"; };
@@ -381,6 +385,7 @@
 				D755BC07691D7AB758EECCDE /* ContactSupportView.swift */,
 				068EC9263A85E83278E9427F /* LegalDocumentContent.swift */,
 				A2CE52F38EFB09EDF7645224 /* LegalDocumentView.swift */,
+				A0B3493C17D91A9DE3C8A0E7 /* ReportMapIssueLink.swift */,
 				3CF150C708A695D206CD1AB9 /* SettingsView.swift */,
 				F5B9798EDA56165F498E090F /* SupportAPIClient.swift */,
 			);
@@ -466,6 +471,7 @@
 			isa = PBXGroup;
 			children = (
 				A01FF43388363773DBF4E2A1 /* PurchaseManager.swift */,
+				EC29D4D50DD68AF4F675FCDB /* RemoveAdsOfferView.swift */,
 			);
 			path = Purchases;
 			sourceTree = "<group>";
@@ -822,6 +828,8 @@
 				2F0DFDE058D58746AA2312C8 /* Prefecture.swift in Sources */,
 				E1A16FF6CEFF6950717CA547 /* PrefectureListView.swift in Sources */,
 				3365FF2E48DBF5C690AA378E /* PurchaseManager.swift in Sources */,
+				49742FFC41748C4A3E4467FF /* RemoveAdsOfferView.swift in Sources */,
+				C7FB4A29A4F948DDAF3C7AB6 /* ReportMapIssueLink.swift in Sources */,
 				2C44FF20E6D4ED021C557D8C /* RootView.swift in Sources */,
 				A5ADC63ADDE72D2C13CEF1DA /* SettingsView.swift in Sources */,
 				A20716DCCEABC4F9C02980C1 /* StatisticsView.swift in Sources */,
@@ -923,7 +931,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 7GU925RQ99;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -943,7 +951,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.0.2;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1041,7 +1049,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 7GU925RQ99;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1067,7 +1075,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 1.0.1;
+				MARKETING_VERSION = 1.0.2;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

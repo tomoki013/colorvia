@@ -62,6 +62,13 @@ struct SubdivisionCountryDetailView: View {
           .buttonStyle(.bordered)
           .buttonBorderShape(.capsule)
         }
+
+        ReportMapIssueLink(
+          countryCode: definition.countryCode,
+          countryName: definition.localizedCountryName,
+          regionalMapRegionCount: definition.totalCount
+        )
+        .padding(.top, 8)
       }
       .padding(24)
     }

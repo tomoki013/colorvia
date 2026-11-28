@@ -24,10 +24,40 @@ struct AppStateTests {
   }
 
   @Test func mapColorPreferencesAreAvailable() {
-    #expect(MapColorPreference.allCases.count == 4)
+    #expect(MapColorPreference.allCases.count == 8)
+    #expect(MapColorPreference.allCases.filter(\.isPremium).count == 4)
     for mapColor in MapColorPreference.allCases {
       #expect(!mapColor.localizedName.isEmpty)
     }
+  }
+
+  @MainActor
+  @Test func supporterColorsNeedTheRemoveAdsEntitlement() {
+    let defaults = testDefaults()
+    let state = AppState(defaults: defaults, repository: MemoryVisitStateRepository())
+
+    // Locked: refused, and the stored choice is untouched.
+    #expect(!state.setMapColor(.lavender))
+    #expect(state.mapColor == .teal)
+    #expect(state.setMapColor(.coral))
+    #expect(state.mapColor == .coral)
+
+    state.setPremiumColorsUnlocked(true)
+    #expect(state.setMapColor(.lavender))
+    #expect(state.mapColor == .lavender)
+
+    // Losing the entitlement draws the default but keeps the choice, so a
+    // restored purchase brings it back.
+    state.setPremiumColorsUnlocked(false)
+    #expect(state.mapColor == .teal)
+    #expect(state.selectedMapColor == .lavender)
+    state.setPremiumColorsUnlocked(true)
+    #expect(state.mapColor == .lavender)
+
+    let relaunched = AppState(defaults: defaults, repository: MemoryVisitStateRepository())
+    #expect(relaunched.mapColor == .teal)
+    relaunched.setPremiumColorsUnlocked(true)
+    #expect(relaunched.mapColor == .lavender)
   }
 
   @Test func prefectureCatalogAndMapContainMatching47Codes() async throws {

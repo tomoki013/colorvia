@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct SubdivisionMapScreen: View {
   @Environment(AppState.self) private var appState
@@ -6,6 +7,7 @@ struct SubdivisionMapScreen: View {
   @State private var showingPicker = false
   @State private var showingShareSheet = false
   @State private var isStatisticsExpanded = false
+  @State private var showingMapIssueReport = false
   let definition: CountrySubdivisionDefinition
 
   var body: some View {
@@ -40,15 +42,44 @@ struct SubdivisionMapScreen: View {
       }
     }
     .background(ColorviaTheme.background.ignoresSafeArea())
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      // Same placement and small-screen gate as the home map: under the
+      // statistics sheet, never over the map or the plus button.
+      BannerAdContainer(isEnabled: UIScreen.main.bounds.height >= 700)
+        .frame(maxWidth: .infinity)
+    }
     .navigationTitle(definition.localizedCountryName)
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
-      Button {
-        showingShareSheet = true
-      } label: {
-        Image(systemName: "square.and.arrow.up")
+      ToolbarItemGroup(placement: .topBarTrailing) {
+        Button {
+          showingShareSheet = true
+        } label: {
+          Image(systemName: "square.and.arrow.up")
+        }
+        .accessibilityLabel(L10n.text("common.share"))
+
+        Menu {
+          Button {
+            showingMapIssueReport = true
+          } label: {
+            Label(L10n.text("report.map_issue"), systemImage: "exclamationmark.bubble")
+          }
+        } label: {
+          Image(systemName: "ellipsis.circle")
+        }
+        .accessibilityLabel(L10n.text("report.map_issue"))
       }
-      .accessibilityLabel(L10n.text("common.share"))
+    }
+    .navigationDestination(isPresented: $showingMapIssueReport) {
+      ContactSupportView(
+        initialCategory: .bug,
+        attachedContext: MapIssueReportContext.make(
+          countryCode: definition.countryCode,
+          countryName: definition.localizedCountryName,
+          regionalMapRegionCount: definition.totalCount
+        )
+      )
     }
     .sheet(isPresented: $showingPicker) {
       SubdivisionListView(

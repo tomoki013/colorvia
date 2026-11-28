@@ -20,7 +20,12 @@ final class AppState {
   private(set) var isLoading = true
   var hasCompletedOnboarding: Bool
   var appearance: AppearancePreference
-  var mapColor: MapColorPreference
+  /// The colour the person picked, kept even while it is locked so that a
+  /// purchase restored later brings their choice back.
+  private(set) var selectedMapColor: MapColorPreference
+  /// Set from the Remove Ads entitlement. The supporter colours are part of
+  /// that one-time purchase, not a separate product.
+  private(set) var arePremiumColorsUnlocked = false
   var lastError: String?
 
   private let repository: any VisitStateRepository
@@ -38,7 +43,7 @@ final class AppState {
     appearance =
       AppearancePreference(rawValue: defaults.string(forKey: PreferenceKeys.appearance) ?? "")
       ?? .system
-    mapColor =
+    selectedMapColor =
       MapColorPreference(rawValue: defaults.string(forKey: PreferenceKeys.mapColor) ?? "")
       ?? .teal
   }
@@ -302,9 +307,29 @@ final class AppState {
     defaults.set(appearance.rawValue, forKey: PreferenceKeys.appearance)
   }
 
-  func setMapColor(_ mapColor: MapColorPreference) {
-    self.mapColor = mapColor
+  /// The colour the maps are actually drawn in. A supporter colour whose
+  /// entitlement is gone (refund, another Apple Account) falls back to the
+  /// default rather than staying unlocked.
+  var mapColor: MapColorPreference {
+    canUse(selectedMapColor) ? selectedMapColor : .teal
+  }
+
+  func canUse(_ mapColor: MapColorPreference) -> Bool {
+    !mapColor.isPremium || arePremiumColorsUnlocked
+  }
+
+  /// Returns false, and changes nothing, for a supporter colour that is still
+  /// locked, so the caller can offer the purchase instead.
+  @discardableResult
+  func setMapColor(_ mapColor: MapColorPreference) -> Bool {
+    guard canUse(mapColor) else { return false }
+    selectedMapColor = mapColor
     defaults.set(mapColor.rawValue, forKey: PreferenceKeys.mapColor)
+    return true
+  }
+
+  func setPremiumColorsUnlocked(_ unlocked: Bool) {
+    arePremiumColorsUnlocked = unlocked
   }
 
   var visitedCountryCount: Int {
@@ -496,6 +521,18 @@ enum MapColorPreference: String, Codable, CaseIterable, Sendable {
   case ocean
   case coral
   case amber
+  // Supporter colours, unlocked by the Remove Ads purchase.
+  case lavender
+  case rose
+  case forest
+  case indigo
+
+  var isPremium: Bool {
+    switch self {
+    case .teal, .ocean, .coral, .amber: false
+    case .lavender, .rose, .forest, .indigo: true
+    }
+  }
 
   var localizedName: String {
     switch self {
@@ -503,6 +540,10 @@ enum MapColorPreference: String, Codable, CaseIterable, Sendable {
     case .ocean: L10n.text("settings.map_color.ocean")
     case .coral: L10n.text("settings.map_color.coral")
     case .amber: L10n.text("settings.map_color.amber")
+    case .lavender: L10n.text("settings.map_color.lavender")
+    case .rose: L10n.text("settings.map_color.rose")
+    case .forest: L10n.text("settings.map_color.forest")
+    case .indigo: L10n.text("settings.map_color.indigo")
     }
   }
 
@@ -531,7 +572,26 @@ enum MapColorPreference: String, Codable, CaseIterable, Sendable {
             ? UIColor(red: 0.95, green: 0.68, blue: 0.24, alpha: 1)
             : UIColor(red: 0.78, green: 0.49, blue: 0.08, alpha: 1)
         })
+    case .lavender:
+      Self.adaptive(light: (0.53, 0.44, 0.78), dark: (0.70, 0.62, 0.94))
+    case .rose:
+      Self.adaptive(light: (0.80, 0.33, 0.52), dark: (0.95, 0.53, 0.68))
+    case .forest:
+      Self.adaptive(light: (0.22, 0.52, 0.30), dark: (0.42, 0.74, 0.48))
+    case .indigo:
+      Self.adaptive(light: (0.27, 0.31, 0.68), dark: (0.52, 0.57, 0.95))
     }
+  }
+
+  private static func adaptive(
+    light: (Double, Double, Double),
+    dark: (Double, Double, Double)
+  ) -> Color {
+    Color(
+      uiColor: UIColor { traits in
+        let rgb = traits.userInterfaceStyle == .dark ? dark : light
+        return UIColor(red: rgb.0, green: rgb.1, blue: rgb.2, alpha: 1)
+      })
   }
 }
 
