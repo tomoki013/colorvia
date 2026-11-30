@@ -6,7 +6,7 @@ import UIKit
 /// is asked for only when there is a reply to send.
 struct ContactSupportView: View {
   @Environment(\.openURL) private var openURL
-  @State private var category: SupportCategory = .question
+  @State private var category: SupportCategory
   @State private var name = ""
   @State private var email = ""
   @State private var message = ""
@@ -14,6 +14,28 @@ struct ContactSupportView: View {
   @State private var submissionState: SubmissionState = .idle
   @State private var submissionTask: Task<Void, Never>?
   @FocusState private var focusedField: Field?
+
+  /// Facts the screen that opened the form already knows — which country's
+  /// map was being looked at — appended under the message so the report can
+  /// be acted on without a round trip. Shown to the sender before sending.
+  /// Never includes visit records.
+  private let attachedContext: String?
+  private let initialCategory: SupportCategory
+
+  init(initialCategory: SupportCategory = .question, attachedContext: String? = nil) {
+    self.initialCategory = initialCategory
+    self.attachedContext = attachedContext
+    _category = State(initialValue: initialCategory)
+  }
+
+  /// The shared API caps the whole message at 5,000 characters; the attached
+  /// context counts towards that, so the sender's own share shrinks by it.
+  private var messageLimit: Int {
+    guard let attachedContext else { return 5_000 }
+    return 5_000 - attachedContext.count - Self.contextSeparator.count
+  }
+
+  private static let contextSeparator = "\n\n---\n"
 
   private enum Field {
     case name
@@ -48,7 +70,7 @@ struct ContactSupportView: View {
   private var form: some View {
     Form {
       Section {
-        Text(L10n.text("contact.lead"))
+        Text(attachedContext == nil ? L10n.text("contact.lead") : L10n.text("report.map_issue_lead"))
           .font(.subheadline)
           .foregroundStyle(ColorviaTheme.secondaryInk)
           .fixedSize(horizontal: false, vertical: true)
@@ -95,17 +117,26 @@ struct ContactSupportView: View {
             }
           }
           .onChange(of: message) { _, value in
-            if value.count > 5_000 { message = String(value.prefix(5_000)) }
+            if value.count > messageLimit { message = String(value.prefix(messageLimit)) }
           }
         HStack {
           Spacer()
-          Text(verbatim: "\(message.count) / 5000")
+          Text(verbatim: "\(message.count) / \(messageLimit)")
             .font(.caption.monospacedDigit())
             .foregroundStyle(ColorviaTheme.secondaryInk)
         }
         .listRowSeparator(.hidden)
       } header: {
         fieldHeader(L10n.text("contact.message"), isRequired: true)
+      }
+
+      if let attachedContext {
+        Section(L10n.text("report.attached_context")) {
+          Text(attachedContext)
+            .font(.footnote.monospaced())
+            .foregroundStyle(ColorviaTheme.secondaryInk)
+            .textSelection(.enabled)
+        }
       }
 
       // The reply question comes after the message rather than before it:
@@ -288,7 +319,7 @@ struct ContactSupportView: View {
     submissionState != .submitting
       && (!requiresEmail || isEmailValid)
       && name.count <= 100
-      && (10...5_000).contains(message.trimmingCharacters(in: .whitespacesAndNewlines).count)
+      && (10...messageLimit).contains(message.trimmingCharacters(in: .whitespacesAndNewlines).count)
   }
 
   private var isEmailValid: Bool {
@@ -304,7 +335,7 @@ struct ContactSupportView: View {
   }
 
   private func startNewEnquiry() {
-    category = .question
+    category = initialCategory
     name = ""
     email = ""
     message = ""
@@ -325,7 +356,7 @@ struct ContactSupportView: View {
       category: category,
       name: name.trimmingCharacters(in: .whitespacesAndNewlines),
       email: outgoingEmail,
-      message: message.trimmingCharacters(in: .whitespacesAndNewlines),
+      message: outgoingMessage,
       appVersion: Bundle.main.object(
         forInfoDictionaryKey: "CFBundleShortVersionString"
       ) as? String ?? "1.0.0",
@@ -347,6 +378,12 @@ struct ContactSupportView: View {
     } catch {
       submissionState = .failure(.networkUnavailable)
     }
+  }
+
+  private var outgoingMessage: String {
+    let body = message.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard let attachedContext else { return body }
+    return body + Self.contextSeparator + attachedContext
   }
 
   private var supportClientID: UUID {

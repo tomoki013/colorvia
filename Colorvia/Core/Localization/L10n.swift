@@ -28,6 +28,10 @@ enum L10n {
     String(format: text("format.map_visited"), locale: .current, count)
   }
 
+  static func openRegionalMap(_ countryName: String) -> String {
+    String(format: text("format.open_regional_map"), locale: .current, countryName)
+  }
+
   static func shareMessage(_ count: Int) -> String {
     String(format: text("format.share_message"), locale: .current, count)
   }

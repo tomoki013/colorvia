@@ -1,0 +1,9 @@
+• Accesos directos en Inicio a los mapas regionales de los países visitados
+
+• La lista de países marca los que tienen mapa regional
+
+• Contáctanos sobre un mapa desde la pantalla del país o del mapa regional
+
+• “Eliminar anuncios” ahora también desbloquea cuatro colores de mapa exclusivos
+
+• Mensajes de compra y restauración más claros, con reintento si la tienda no responde

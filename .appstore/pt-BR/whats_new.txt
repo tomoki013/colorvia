@@ -1,0 +1,9 @@
+• Atalhos na tela inicial para os mapas regionais dos países visitados
+
+• A lista de países indica os que têm mapa regional
+
+• Fale conosco sobre um mapa direto da tela do país ou do mapa regional
+
+• “Remover anúncios” agora também libera quatro cores de mapa exclusivas
+
+• Mensagens de compra e restauração mais claras, com nova tentativa se a loja não responder

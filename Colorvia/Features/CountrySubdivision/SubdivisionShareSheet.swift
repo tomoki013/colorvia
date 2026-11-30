@@ -22,6 +22,11 @@ struct SubdivisionShareSheet: View {
           shareRow(.mapSquare)
           shareRow(.mapStory)
         }
+        Section {
+          RemoveAdsOfferView(style: .compact)
+        }
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(Color.clear)
       }
       .navigationTitle(L10n.text("subdivision_share.title"))
       .navigationBarTitleDisplayMode(.inline)

@@ -19,6 +19,18 @@ extension AppRelease {
   /// is different in the app you are holding.
   static let all: [AppRelease] = [
     AppRelease(
+      version: "1.0.2",
+      released: DateComponents(calendar: .current, year: 2026, month: 11, day: 30).date ?? .now,
+      summary: L10n.text("updates.v1_0_2.summary"),
+      changes: [
+        L10n.text("updates.v1_0_2.change1"),
+        L10n.text("updates.v1_0_2.change2"),
+        L10n.text("updates.v1_0_2.change3"),
+        L10n.text("updates.v1_0_2.change4"),
+        L10n.text("updates.v1_0_2.change5"),
+      ]
+    ),
+    AppRelease(
       version: "1.0.1",
       released: DateComponents(calendar: .current, year: 2026, month: 8, day: 27).date ?? .now,
       summary: L10n.text("updates.v1_0_1.summary"),

@@ -4,6 +4,23 @@ import Testing
 @testable import Colorvia
 
 struct SupportAPIClientTests {
+  /// A map report names the map it is about and nothing the person has
+  /// recorded, and stays well inside the API's 5,000-character cap.
+  @Test func mapIssueContextNamesTheCountryAndNotTheVisits() {
+    let withRegions = MapIssueReportContext.make(
+      countryCode: "JP", countryName: "Japan", regionalMapRegionCount: 47
+    )
+    #expect(withRegions.contains("Country: JP (Japan)"))
+    #expect(withRegions.contains("Regional map: 47 regions"))
+    #expect(!withRegions.lowercased().contains("visited"))
+    #expect(withRegions.count < 200)
+
+    let worldOnly = MapIssueReportContext.make(
+      countryCode: "PE", countryName: "Peru", regionalMapRegionCount: nil
+    )
+    #expect(worldOnly.contains("Regional map: none"))
+  }
+
   @Test func supportPostCarriesTheConfiguredClientKey() throws {
     let client = SupportAPIClient(clientKey: "configured-client-key")
 
