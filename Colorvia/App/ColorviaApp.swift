@@ -16,6 +16,9 @@ struct ColorviaApp: App {
         .environment(entitlementStore)
         .environment(purchaseManager)
         .preferredColorScheme(appState.appearance.colorScheme)
+        .onChange(of: entitlementStore.isAdFree, initial: true) { _, isAdFree in
+          appState.setPremiumColorsUnlocked(isAdFree)
+        }
         .task {
           await appState.load()
           await purchaseManager.start()

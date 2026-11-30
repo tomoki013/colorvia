@@ -3,10 +3,9 @@ import SwiftUI
 struct SettingsView: View {
   @Environment(AppState.self) private var appState
   @Environment(AdServiceController.self) private var adController
-  @Environment(AdEntitlementStore.self) private var entitlementStore
-  @Environment(PurchaseManager.self) private var purchaseManager
   @Environment(\.dismiss) private var dismiss
   @State private var confirmingReset = false
+  @State private var showingLockedColorNotice = false
 
   var body: some View {
     NavigationStack {
@@ -31,6 +30,11 @@ struct SettingsView: View {
           }
           .accessibilityLabel(L10n.text("common.close"))
         }
+      }
+      .alert(L10n.text("premium.locked_color"), isPresented: $showingLockedColorNotice) {
+        Button("OK", role: .cancel) {}
+      } message: {
+        Text(L10n.text("premium.perks"))
       }
       .confirmationDialog(L10n.text("settings.reset_confirm"), isPresented: $confirmingReset) {
         Button(L10n.text("common.delete"), role: .destructive) {
@@ -74,7 +78,11 @@ struct SettingsView: View {
           L10n.text("settings.map_color"),
           selection: Binding(
             get: { appState.mapColor },
-            set: { appState.setMapColor($0) }
+            set: { newValue in
+              // A locked supporter colour points at the purchase card at the
+              // top of this screen instead of silently doing nothing.
+              if !appState.setMapColor(newValue) { showingLockedColorNotice = true }
+            }
           )
         ) {
           ForEach(MapColorPreference.allCases, id: \.self) { mapColor in
@@ -83,6 +91,10 @@ struct SettingsView: View {
                 .fill(mapColor.color)
                 .frame(width: 10, height: 10)
               Text(mapColor.localizedName)
+              if !appState.canUse(mapColor) {
+                Image(systemName: "lock.fill")
+                  .accessibilityLabel(L10n.text("premium.locked_color"))
+              }
             }
             .tag(mapColor)
           }
@@ -106,68 +118,11 @@ struct SettingsView: View {
   private var removeAdsSection: some View {
     if AppConfiguration.current.adsEnabled {
       Section {
-        removeAdsCard
+        RemoveAdsOfferView()
       }
       .listRowInsets(EdgeInsets())
       .listRowBackground(Color.clear)
     }
-  }
-
-  private var removeAdsCard: some View {
-    VStack(alignment: .leading, spacing: 14) {
-      Label(
-        entitlementStore.isAdFree
-          ? L10n.text("settings.remove_ads_thanks_title") : L10n.text("settings.remove_ads"),
-        systemImage: entitlementStore.isAdFree ? "checkmark.seal.fill" : "rectangle.slash"
-      )
-      .font(.headline)
-      .foregroundStyle(ColorviaTheme.ink)
-
-      Text(
-        entitlementStore.isAdFree
-          ? L10n.text("settings.remove_ads_thanks_message") : L10n.text("settings.remove_ads_footer")
-      )
-      .font(.subheadline)
-      .foregroundStyle(ColorviaTheme.secondaryInk)
-      .fixedSize(horizontal: false, vertical: true)
-
-      if !entitlementStore.isAdFree {
-        Button {
-          Task { await purchaseManager.purchaseRemoveAds() }
-        } label: {
-          HStack {
-            if purchaseManager.purchaseInFlight {
-              ProgressView()
-                .tint(ColorviaTheme.background)
-            }
-            Text(L10n.text("settings.remove_ads"))
-            Spacer()
-            if let price = purchaseManager.removeAdsProduct?.displayPrice {
-              Text(price)
-            }
-          }
-          .font(.subheadline.weight(.semibold))
-          .foregroundStyle(ColorviaTheme.background)
-          .padding(.horizontal, 16)
-          .frame(height: 48)
-          .background(ColorviaTheme.accentDeep, in: RoundedRectangle(cornerRadius: 12))
-        }
-        .buttonStyle(.plain)
-        .disabled(purchaseManager.removeAdsProduct == nil || purchaseManager.purchaseInFlight)
-      }
-
-      Button {
-        Task { await purchaseManager.restorePurchases() }
-      } label: {
-        Text(L10n.text("settings.restore_purchases"))
-      }
-      .font(.caption)
-      .foregroundStyle(ColorviaTheme.secondaryInk)
-      .disabled(purchaseManager.purchaseInFlight)
-    }
-    .padding(18)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(ColorviaTheme.card, in: RoundedRectangle(cornerRadius: 20))
   }
 
   private var dataSection: some View {
@@ -806,6 +761,26 @@ private struct InAppArticleView: View {
           .frame(maxWidth: .infinity, alignment: .leading)
           .padding(18)
           .background(ColorviaTheme.card, in: RoundedRectangle(cornerRadius: 20))
+        }
+
+        // The guide and FAQ are where people land when something is wrong;
+        // without this the only way on was back out to Settings.
+        if page != .commercial {
+          VStack(alignment: .leading, spacing: 10) {
+            Text(L10n.text("faq.contact_prompt"))
+              .font(.subheadline)
+              .foregroundStyle(ColorviaTheme.secondaryInk)
+            NavigationLink {
+              ContactSupportView()
+            } label: {
+              Label(L10n.text("settings.contact"), systemImage: "envelope")
+                .font(.subheadline.weight(.semibold))
+            }
+            .foregroundStyle(ColorviaTheme.accentDeep)
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(.horizontal, 4)
+          .padding(.top, 4)
         }
       }
       .padding(20)

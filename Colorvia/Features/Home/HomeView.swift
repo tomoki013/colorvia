@@ -188,12 +188,16 @@ private struct StatisticsBottomSheet: View {
       if isExpanded {
         expandedStatistics
           .transition(.opacity.combined(with: .move(edge: .bottom)))
-      } else {
+      } else if regionalMapCountries.isEmpty {
         Text(continentSummary)
           .font(.subheadline)
           .foregroundStyle(ColorviaTheme.secondaryInk)
           .lineLimit(1)
           .padding(.top, 18)
+          .transition(.opacity)
+      } else {
+        regionalMapShortcuts
+          .padding(.top, 12)
           .transition(.opacity)
       }
     }
@@ -384,6 +388,46 @@ private struct StatisticsBottomSheet: View {
     }
     .foregroundStyle(ColorviaTheme.ink)
     .frame(maxWidth: .infinity)
+  }
+
+  /// Regional maps are Colorvia's deepest feature, and used to sit four taps
+  /// down behind the expanded sheet. Once a supported country is visited its
+  /// map is one tap from home.
+  private var regionalMapShortcuts: some View {
+    ScrollView(.horizontal) {
+      HStack(spacing: 8) {
+        ForEach(regionalMapCountries) { country in
+          let total = CountrySubdivisionRegistry.definition(for: country.id)?.totalCount ?? 0
+          NavigationLink(value: AppRoute.subdivisionMap(countryCode: country.id)) {
+            HStack(spacing: 6) {
+              Text(country.flag)
+              Text(
+                verbatim:
+                  "\(appState.visitedSubdivisionCount(countryCode: country.id))/\(total)"
+              )
+              .font(.subheadline.monospacedDigit())
+              .foregroundStyle(ColorviaTheme.ink)
+              Image(systemName: "chevron.right")
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(ColorviaTheme.secondaryInk)
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 34)
+            .background(ColorviaTheme.sea, in: Capsule())
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel(L10n.openRegionalMap(country.localizedName))
+        }
+      }
+      .padding(.horizontal, 22)
+    }
+    .scrollIndicators(.hidden)
+    .accessibilityLabel(L10n.text("home.regional_maps"))
+    .accessibilityIdentifier("regional-map-shortcuts")
+  }
+
+  private var regionalMapCountries: [Country] {
+    visitedCountries.filter { CountrySubdivisionRegistry.definition(for: $0.id) != nil }
   }
 
   private var continentSummary: String {
