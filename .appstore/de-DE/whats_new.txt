@@ -1,0 +1,9 @@
+• Verknüpfungen auf der Startseite zu den Regionalkarten besuchter Länder
+
+• Länder mit Regionalkarte sind in der Länderliste markiert
+
+• Direkt aus Länder- und Regionalkarten Kontakt zu einer Karte aufnehmen
+
+• „Werbung entfernen“ schaltet jetzt auch vier exklusive Kartenfarben frei
+
+• Klarere Kauf- und Wiederherstellungsmeldungen, mit erneutem Versuch, wenn der Store nicht erreichbar ist

@@ -18461,6 +18461,432 @@
         }
       }
     },
+    "updates.v1_0_2.change1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcuts on Home to the regional maps of countries you’ve visited"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホームから、訪れた国の地域マップへすぐ移動できるショートカット"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesos directos en Inicio a los mapas regionales de los países visitados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Raccourcis sur l’accueil vers les cartes régionales des pays visités"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verknüpfungen auf der Startseite zu den Regionalkarten besuchter Länder"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scorciatoie nella Home verso le mappe regionali dei paesi visitati"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atalhos na tela inicial para os mapas regionais dos países visitados"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈에서 방문한 나라의 지역 지도로 바로 가는 바로가기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在主页可直接进入已访问国家的地区地图"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在首頁可直接進入已造訪國家的地區地圖"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ярлыки на главном экране для карт регионов посещённых стран"
+          }
+        }
+      }
+    },
+    "updates.v1_0_2.change2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Countries with regional maps are marked in the country list"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "国の一覧で、地域まで記録できる国に印を表示"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La lista de países marca los que tienen mapa regional"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La liste des pays signale ceux qui ont une carte régionale"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Länder mit Regionalkarte sind in der Länderliste markiert"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’elenco dei paesi segnala quelli con mappa regionale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A lista de países indica os que têm mapa regional"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나라 목록에서 지역까지 기록할 수 있는 나라를 표시"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "国家列表中会标出可记录地区的国家"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "國家列表中會標示可記錄地區的國家"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В списке стран отмечены страны с картой регионов"
+          }
+        }
+      }
+    },
+    "updates.v1_0_2.change3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contact us about a map straight from the country and regional map screens"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "国の詳細や地域マップの画面から、その地図について直接問い合わせできるように"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contáctanos sobre un mapa desde la pantalla del país o del mapa regional"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contactez-nous au sujet d’une carte depuis l’écran du pays ou de la carte régionale"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direkt aus Länder- und Regionalkarten Kontakt zu einer Karte aufnehmen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contattaci su una mappa direttamente dalla schermata del paese o della mappa regionale"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fale conosco sobre um mapa direto da tela do país ou do mapa regional"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나라 상세 및 지역 지도 화면에서 해당 지도에 대해 바로 문의"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可在国家详情和地区地图页面直接就该地图联系我们"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可在國家詳情與地區地圖頁面直接就該地圖聯絡我們"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Связь с нами по поводу карты прямо с экрана страны или карты регионов"
+          }
+        }
+      }
+    },
+    "updates.v1_0_2.change4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Remove Ads” now also unlocks four supporter map colours"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「広告を削除」で限定マップカラー4色も使えるように"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Eliminar anuncios” ahora también desbloquea cuatro colores de mapa exclusivos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Supprimer les publicités » débloque aussi quatre couleurs de carte exclusives"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Werbung entfernen“ schaltet jetzt auch vier exklusive Kartenfarben frei"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Rimuovi pubblicità” sblocca anche quattro colori esclusivi della mappa"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Remover anúncios” agora também libera quatro cores de mapa exclusivas"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘광고 제거’로 한정 지도 색상 4가지도 사용 가능"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“移除广告”现在还会解锁四种限定地图颜色"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「移除廣告」現在還會解鎖四種限定地圖顏色"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Убрать рекламу» теперь открывает и четыре особых цвета карты"
+          }
+        }
+      }
+    },
+    "updates.v1_0_2.change5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clearer purchase and restore messages, with a retry when the store can’t be reached"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購入・復元の結果を分かりやすく表示し、ストアにつながらないときは再読み込みできるように"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensajes de compra y restauración más claros, con reintento si la tienda no responde"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messages d’achat et de restauration plus clairs, avec nouvel essai si la boutique est injoignable"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klarere Kauf- und Wiederherstellungsmeldungen, mit erneutem Versuch, wenn der Store nicht erreichbar ist"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Messaggi di acquisto e ripristino più chiari, con nuovo tentativo se lo store non risponde"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensagens de compra e restauração mais claras, com nova tentativa se a loja não responder"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구매·복원 결과를 알기 쉽게 표시하고, 스토어에 연결되지 않을 때 다시 시도 가능"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "购买与恢复结果显示更清楚，无法连接商店时可重试"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "購買與恢復結果顯示更清楚，無法連線商店時可重試"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Понятные сообщения о покупке и восстановлении, повтор при недоступности магазина"
+          }
+        }
+      }
+    },
+    "updates.v1_0_2.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quicker ways to reach your regional maps, contact about a map from where you see it, and more for supporters."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地域マップへの近道、地図の画面からの問い合わせ、そして応援してくださる方への特典の追加です。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accesos más rápidos a tus mapas regionales, contacto sobre un mapa desde donde lo ves y más ventajas para quienes nos apoyan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des accès plus rapides à vos cartes régionales, un contact depuis la carte concernée et plus d’avantages pour nos soutiens."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schneller zu Ihren Regionalkarten, Kontakt direkt von der Karte aus und mehr für Unterstützer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accessi più rapidi alle mappe regionali, contatto direttamente dalla mappa e più vantaggi per chi ci sostiene."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acesso mais rápido aos mapas regionais, contato direto da tela do mapa e mais vantagens para quem apoia."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지역 지도로 가는 빠른 길, 지도 화면에서의 문의, 그리고 응원해 주시는 분을 위한 혜택이 추가되었습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更快进入地区地图、可在地图页面直接联系我们，并为支持者带来更多福利。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更快進入地區地圖、可在地圖頁面直接聯絡我們，並為支持者帶來更多福利。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Быстрый доступ к картам регионов, связь с нами прямо с экрана карты и больше преимуществ для тех, кто нас поддерживает."
+          }
+        }
+      }
+    },
     "world_share.full_poster": {
       "extractionState": "manual",
       "localizations": {
