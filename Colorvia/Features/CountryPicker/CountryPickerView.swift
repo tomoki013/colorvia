@@ -31,9 +31,22 @@ struct CountryPickerView: View {
                     Text(country.flag).font(.title2)
                     VStack(alignment: .leading, spacing: 2) {
                       Text(country.localizedName).foregroundStyle(ColorviaTheme.ink)
-                      Text(country.englishName)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                      HStack(spacing: 6) {
+                        Text(country.englishName)
+                          .font(.caption)
+                          .foregroundStyle(.secondary)
+                        // Tells people at the moment of choosing that this
+                        // country goes deeper than a single fill.
+                        if CountrySubdivisionRegistry.definition(for: country.id) != nil {
+                          Label(L10n.text("picker.regional_badge"), systemImage: "map")
+                            .font(.caption2.weight(.semibold))
+                            .labelStyle(.titleAndIcon)
+                            .foregroundStyle(ColorviaTheme.accentDeep)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(ColorviaTheme.sea, in: Capsule())
+                        }
+                      }
                     }
                     Spacer()
                     Image(

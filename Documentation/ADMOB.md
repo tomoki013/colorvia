@@ -13,6 +13,13 @@ ADMOB_APP_ID = ca-app-pub-8687520805381056~7543227876
 ADMOB_BANNER_AD_UNIT_ID = ca-app-pub-8687520805381056/8545318350
 ```
 
+## Placements
+
+Anchored banners sit under the bottom sheet on the home map and on every
+regional map (`SubdivisionMapScreen`), never over the map or the plus button.
+Both are skipped on screens shorter than 700 pt. The Remove Ads purchase hides
+every placement and also unlocks the four supporter map colours.
+
 ## Startup order
 
 `AdServiceController.prepare()` runs once per active scene and never blocks app

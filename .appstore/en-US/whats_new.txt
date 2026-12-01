@@ -1,0 +1,9 @@
+• Shortcuts on Home to the regional maps of countries you’ve visited
+
+• Countries with regional maps are marked in the country list
+
+• Contact us about a map straight from the country and regional map screens
+
+• “Remove Ads” now also unlocks four supporter map colours
+
+• Clearer purchase and restore messages, with a retry when the store can’t be reached

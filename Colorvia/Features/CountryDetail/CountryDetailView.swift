@@ -43,6 +43,9 @@ struct CountryDetailView: View {
             }
             .buttonStyle(.bordered)
             .buttonBorderShape(.capsule)
+
+            ReportMapIssueLink(countryCode: country.id, countryName: country.localizedName)
+              .padding(.top, 8)
           }
           .padding(24)
         }

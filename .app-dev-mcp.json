@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "lifecycle": "released",
+  "strategy": "small",
+  "platform": "ios",
+  "project": {},
+  "branches": {
+    "production": "main",
+    "development": "release",
+    "hotfixPrefix": "hotfix/",
+    "releasePrefix": "release/",
+    "featurePrefix": "feature/"
+  },
+  "release": {
+    "mergeStrategy": "merge",
+    "requireCleanWorktree": true,
+    "requireCi": true,
+    "requireReleaseNotes": true
+  },
+  "hotfix": {
+    "source": "main"
+  },
+  "github": {
+    "requirePullRequestToProduction": true,
+    "blockForcePushProduction": true
+  }
+}
