@@ -28,9 +28,9 @@ jobs:
 
   test:
     name: Build and test
-    # Use the standard Intel runner for PRs during hosted arm64 capacity shortages.
+    # Allow slow simulator startup and the full test suite on standard Intel PR runners.
     runs-on: ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-15' }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 55 || 30 }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - name: Install XcodeGen
