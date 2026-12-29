@@ -28,7 +28,8 @@ jobs:
 
   test:
     name: Build and test
-    runs-on: macos-15
+    # Use the standard Intel runner for PRs during hosted arm64 capacity shortages.
+    runs-on: ${{ github.event_name == 'pull_request' && 'macos-15-intel' || 'macos-15' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
