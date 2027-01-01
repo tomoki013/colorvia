@@ -89,6 +89,21 @@ struct AppStateTests {
     }
   }
 
+  @Test func placeSearchTermsIgnoreSpacesAndLongVowels() {
+    func score(_ query: String, _ term: String) -> Int? {
+      PlaceSearchTerm(term).score(for: PlaceSearchTerm(query))
+    }
+    #expect(score("new york", "new york") == 1_000)
+    #expect(score("newyork", "new york") == 1_000)
+    #expect(score("new y", "newyork") == 700)
+    #expect(score("york", "new york") == 400)
+    #expect(score("ニューヨーク", "ニュヨク") == 1_000)
+    #expect(score("ヨク", "ニューヨーク") == 400)
+    #expect(score("東京", "tokyo") == nil)
+    #expect(score("tokyo", "東京 tokyo") == 400)
+    #expect(score("paris", "nice") == nil)
+  }
+
   @Test func franceCatalogGeometryAndSearchAreComplete() async throws {
     let departments = try await FranceDepartmentStore.load()
     let geometry = try await AdministrativeSubdivisionStore.loadGeometry(

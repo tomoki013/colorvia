@@ -9,6 +9,8 @@ struct PlaceSearchAlias: Identifiable, Codable, Hashable, Sendable {
   let normalizedTerms: [String]
   let type: PlaceAliasType
   let priority: Int
+  /// Prepared once at load so a search doesn't rebuild every term's variants.
+  let searchTerms: [PlaceSearchTerm]
 
   var subdivisionCode: String {
     targetRegionIDs.first ?? ""
@@ -38,6 +40,7 @@ struct PlaceSearchAlias: Identifiable, Codable, Hashable, Sendable {
     localizedDisplayNames =
       try container.decodeIfPresent([String: String].self, forKey: .localizedDisplayNames) ?? [:]
     normalizedTerms = try container.decode([String].self, forKey: .normalizedTerms)
+    searchTerms = normalizedTerms.map(PlaceSearchTerm.init)
     type = try container.decode(PlaceAliasType.self, forKey: .type)
     priority = try container.decode(Int.self, forKey: .priority)
   }
@@ -97,6 +100,72 @@ enum PlaceSearchNormalizer {
   }
 }
 
+/// A normalized term with the variants that make "new york" match "newyork" and
+/// "コンピューター" match "コンピュータ". A variant is nil when it equals the text.
+struct PlaceSearchTerm: Hashable, Sendable {
+  private let text: SearchText
+  private let withoutSpaces: SearchText?
+  private let withoutLongVowels: SearchText?
+
+  init(_ value: String) {
+    text = SearchText(value)
+    withoutSpaces =
+      value.utf8.contains(UInt8(ascii: " ")) ? text.removing(" ") : nil
+    withoutLongVowels = text.isASCII ? nil : text.removing("ー")
+  }
+
+  func score(for query: PlaceSearchTerm) -> Int? {
+    var best = text.score(for: query.text)
+    if query.withoutSpaces != nil || withoutSpaces != nil {
+      let score = (withoutSpaces ?? text).score(for: query.withoutSpaces ?? query.text)
+      best = max(best, score)
+    }
+    if query.withoutLongVowels != nil || withoutLongVowels != nil {
+      let score = (withoutLongVowels ?? text).score(for: query.withoutLongVowels ?? query.text)
+      best = max(best, score)
+    }
+    return best > 0 ? best : nil
+  }
+}
+
+private struct SearchText: Hashable, Sendable {
+  let value: String
+  let isASCII: Bool
+
+  init(_ value: String) {
+    self.value = value
+    isASCII = value.utf8.allSatisfy { $0 < 0x80 }
+  }
+
+  func removing(_ character: String) -> SearchText? {
+    let stripped = value.replacingOccurrences(of: character, with: "")
+    return stripped == value ? nil : SearchText(stripped)
+  }
+
+  /// Returns 0 when the query doesn't match.
+  func score(for query: SearchText) -> Int {
+    // Most terms are ASCII, where comparing bytes gives the same answer as comparing
+    // characters and is far cheaper than a Unicode-aware substring search.
+    if isASCII {
+      return query.isASCII ? asciiScore(for: query) : 0
+    }
+    if value == query.value { return 1_000 }
+    if value.hasPrefix(query.value) { return 700 }
+    return value.contains(query.value) ? 400 : 0
+  }
+
+  private func asciiScore(for query: SearchText) -> Int {
+    if value == query.value { return 1_000 }
+    if value.hasPrefix(query.value) { return 700 }
+    let found = value.utf8.withContiguousStorageIfAvailable { term in
+      query.value.utf8.withContiguousStorageIfAvailable { needle in
+        memmem(term.baseAddress!, term.count, needle.baseAddress!, needle.count) != nil
+      }
+    }
+    return (found ?? nil) ?? value.contains(query.value) ? 400 : 0
+  }
+}
+
 enum PlaceSearchService {
   static func bestMatches(
     query: String,
@@ -104,13 +173,13 @@ enum PlaceSearchService {
   ) -> [String: PlaceSearchAlias] {
     let normalizedQuery = PlaceSearchNormalizer.normalize(query)
     guard !normalizedQuery.isEmpty else { return [:] }
+    // Composed form, so characters equivalent to ASCII ones take the ASCII path too.
+    let queryTerm = PlaceSearchTerm(normalizedQuery.precomposedStringWithCanonicalMapping)
 
     var bestBySubdivision: [String: (alias: PlaceSearchAlias, score: Int)] = [:]
     for alias in aliases {
       guard
-        let matchScore = alias.normalizedTerms.compactMap({
-          Self.scoreWithVariants(query: normalizedQuery, term: $0)
-        }).max()
+        let matchScore = alias.searchTerms.lazy.compactMap({ $0.score(for: queryTerm) }).max()
       else { continue }
       let totalScore = matchScore + alias.priority
       for regionID in alias.targetRegionIDs {
@@ -120,27 +189,6 @@ enum PlaceSearchService {
       }
     }
     return bestBySubdivision.mapValues(\.alias)
-  }
-
-  private static func scoreWithVariants(query: String, term: String) -> Int? {
-    let queryVariants = [
-      query,
-      query.replacingOccurrences(of: " ", with: ""),
-      query.replacingOccurrences(of: "ー", with: ""),
-    ]
-    let termVariants = [
-      term,
-      term.replacingOccurrences(of: " ", with: ""),
-      term.replacingOccurrences(of: "ー", with: ""),
-    ]
-    return zip(queryVariants, termVariants).compactMap { score(query: $0, term: $1) }.max()
-  }
-
-  private static func score(query: String, term: String) -> Int? {
-    if term == query { return 1_000 }
-    if term.hasPrefix(query) { return 700 }
-    if term.contains(query) { return 400 }
-    return nil
   }
 }
 
