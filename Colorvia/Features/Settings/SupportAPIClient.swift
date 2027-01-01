@@ -199,6 +199,8 @@ struct SupportAPIClient: Sendable {
       throw error
     } catch let error as URLError {
       switch error.code {
+      case .cancelled:
+        throw CancellationError()
       case .timedOut:
         throw SupportAPIError.timedOut
       default:

@@ -15,18 +15,7 @@ struct PlaceSearchAlias: Identifiable, Codable, Hashable, Sendable {
   }
 
   var localizedDisplayName: String {
-    let identifier = Locale.current.identifier.lowercased()
-    let language =
-      if identifier.contains("hant") {
-        "zh-Hant"
-      } else if identifier.contains("hans") {
-        "zh-Hans"
-      } else if identifier.hasPrefix("pt") {
-        "pt-BR"
-      } else {
-        Locale.current.language.languageCode?.identifier ?? "en"
-      }
-    return localizedDisplayNames[language] ?? localizedDisplayNames["en"] ?? displayName
+    L10n.localizedValue(in: localizedDisplayNames) ?? displayName
   }
 
   private enum CodingKeys: String, CodingKey {
@@ -157,10 +146,6 @@ enum PlaceSearchService {
 
 enum PlaceSearchIndexStore {
   static func load(resourceName: String) async throws -> [PlaceSearchAlias] {
-    guard let url = Bundle.main.url(forResource: resourceName, withExtension: "json") else {
-      throw CocoaError(.fileNoSuchFile)
-    }
-    let data = try Data(contentsOf: url)
-    return try JSONDecoder().decode([PlaceSearchAlias].self, from: data)
+    try await BundledJSON.load(resourceName: resourceName)
   }
 }

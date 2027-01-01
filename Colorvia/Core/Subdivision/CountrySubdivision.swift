@@ -34,25 +34,11 @@ struct RecordableRegion: Identifiable, Hashable, Sendable {
   let semanticType: RegionSemanticType
 
   var localizedName: String {
-    localizedNames[Self.languageKey]
-      ?? localizedNames[Locale.current.language.languageCode?.identifier ?? "en"]
-      ?? localizedNames["en"]
-      ?? nativeName
+    L10n.localizedValue(in: localizedNames) ?? nativeName
   }
 
   var localizedGroupName: String {
-    localizedGroupNames[Self.languageKey]
-      ?? localizedGroupNames[Locale.current.language.languageCode?.identifier ?? "en"]
-      ?? localizedGroupNames["en"]
-      ?? groupCode
-  }
-
-  private static var languageKey: String {
-    let identifier = Locale.current.identifier.lowercased()
-    if identifier.contains("hant") { return "zh-Hant" }
-    if identifier.contains("hans") { return "zh-Hans" }
-    if identifier.hasPrefix("pt") { return "pt-BR" }
-    return Locale.current.language.languageCode?.identifier ?? "en"
+    L10n.localizedValue(in: localizedGroupNames) ?? groupCode
   }
 }
 
@@ -89,11 +75,6 @@ extension RecordableRegion: Codable {
 }
 
 typealias AdministrativeSubdivision = RecordableRegion
-
-struct RegionReplacementDefinition: Codable, Hashable, Sendable {
-  let replacedRecordableRegionIDs: [String]
-  let replacementRegionIDs: [String]
-}
 
 struct RegionMapInset: Codable, Hashable, Sendable {
   let id: String
@@ -268,27 +249,32 @@ enum RegionSchemeValidator {
 }
 
 enum AdministrativeSubdivisionStore {
-  static func load(resourceName: String) async throws -> [AdministrativeSubdivision] {
-    guard let url = Bundle.main.url(forResource: resourceName, withExtension: "json") else {
-      throw CocoaError(.fileNoSuchFile)
+  /// The recordable regions of a country. Japan and France ship catalogs in
+  /// their own formats; everything else is already stored as regions.
+  static func loadCatalog(
+    for definition: CountrySubdivisionDefinition
+  ) async throws -> [AdministrativeSubdivision] {
+    switch definition.countryCode {
+    case "JP":
+      try await PrefectureCatalog.load().enumerated().map { index, prefecture in
+        prefecture.recordableRegion(displayOrder: index)
+      }
+    case "FR":
+      try await FranceDepartmentStore.load().map(\.recordableRegion)
+    default:
+      try await load(resourceName: definition.catalogResourceName)
     }
-    return try JSONDecoder().decode(
-      [AdministrativeSubdivision].self,
-      from: Data(contentsOf: url)
-    )
+  }
+
+  static func load(resourceName: String) async throws -> [AdministrativeSubdivision] {
+    try await BundledJSON.load(resourceName: resourceName)
   }
 
   static func loadSourceUnits(resourceName: String) async throws -> [RegionSourceUnit] {
-    guard let url = Bundle.main.url(forResource: resourceName, withExtension: "json") else {
-      throw CocoaError(.fileNoSuchFile)
-    }
-    return try JSONDecoder().decode([RegionSourceUnit].self, from: Data(contentsOf: url))
+    try await BundledJSON.load(resourceName: resourceName)
   }
 
-  static func loadGeometry(resourceName: String) async throws -> [MapPrefecture] {
-    guard let url = Bundle.main.url(forResource: resourceName, withExtension: "json") else {
-      throw CocoaError(.fileNoSuchFile)
-    }
-    return try JSONDecoder().decode([MapPrefecture].self, from: Data(contentsOf: url))
+  static func loadGeometry(resourceName: String) async throws -> [MapShape] {
+    try await BundledJSON.load(resourceName: resourceName)
   }
 }

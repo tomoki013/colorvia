@@ -71,14 +71,17 @@ final class UMPConsentGatherer: ConsentGathering {
   }
 }
 
+@MainActor
 enum PresentingViewController {
-  @MainActor
-  static func current() -> UIViewController? {
+  static func root() -> UIViewController? {
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-    let root =
-      scenes.flatMap(\.windows).first(where: \.isKeyWindow)?.rootViewController
+    return scenes.compactMap(\.keyWindow).first?.rootViewController
       ?? scenes.first?.windows.first?.rootViewController
-    var presented = root
+  }
+
+  /// The topmost controller, which is the one able to present something now.
+  static func current() -> UIViewController? {
+    var presented = root()
     while let next = presented?.presentedViewController {
       presented = next
     }
@@ -182,6 +185,7 @@ final class AdServiceController {
   private(set) var isPrepared = false
   private(set) var isPrivacyOptionsRequired = false
   private let service: any AdService
+  private var preparation: Task<Void, Never>?
 
   init(configuration: AppConfiguration, service: (any AdService)? = nil) {
     if let service {
@@ -197,12 +201,25 @@ final class AdServiceController {
     }
   }
 
+  /// Safe to call every time the app becomes active. The consent form and the
+  /// tracking alert themselves make the app inactive and active again, so a
+  /// call that arrives while one is running joins it instead of asking twice.
+  /// A failed attempt (launched offline, say) is retried on the next call.
   func prepare() async {
     guard !isPrepared else { return }
-    await service.initialize()
-    canShowAds = service.canShowAds
-    isPrivacyOptionsRequired = service.isPrivacyOptionsRequired
-    isPrepared = true
+    if let preparation {
+      await preparation.value
+      return
+    }
+    let task = Task {
+      await service.initialize()
+      canShowAds = service.canShowAds
+      isPrivacyOptionsRequired = service.isPrivacyOptionsRequired
+      isPrepared = canShowAds
+    }
+    preparation = task
+    await task.value
+    preparation = nil
   }
 
   func presentPrivacyOptions() async {
