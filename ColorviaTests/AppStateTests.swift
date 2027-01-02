@@ -62,7 +62,9 @@ struct AppStateTests {
 
   @Test func prefectureCatalogAndMapContainMatching47Codes() async throws {
     let prefectures = try await PrefectureCatalog.load()
-    let mapPrefectures = try await JapanMapStore.load()
+    let mapPrefectures = try await AdministrativeSubdivisionStore.loadGeometry(
+      resourceName: "japan-map"
+    )
     #expect(prefectures.count == 47)
     #expect(mapPrefectures.count == 47)
     #expect(Set(prefectures.map(\.id)) == Set(mapPrefectures.map(\.code)))
@@ -89,7 +91,9 @@ struct AppStateTests {
 
   @Test func franceCatalogGeometryAndSearchAreComplete() async throws {
     let departments = try await FranceDepartmentStore.load()
-    let geometry = try await FranceMapStore.load()
+    let geometry = try await AdministrativeSubdivisionStore.loadGeometry(
+      resourceName: "france-map"
+    )
     let aliases = try await PlaceSearchIndexStore.load(
       resourceName: "france-place-search-index"
     )
@@ -601,11 +605,12 @@ struct AppStateTests {
     #expect(await !service.canShowAds)
   }
 
+  @MainActor
   @Test func productionAdsStayOffWhenConsentIsNotGranted() async {
     let configuration = Self.adsEnabledConfiguration
-    let consent = await FakeConsentGatherer(canRequestAds: false)
-    let tracking = await FakeTrackingAuthorizationProvider()
-    let service = await ProductionAdMobService(
+    let consent = FakeConsentGatherer(canRequestAds: false)
+    let tracking = FakeTrackingAuthorizationProvider()
+    let service = ProductionAdMobService(
       configuration: configuration,
       trackingAuthorization: tracking,
       consent: consent
@@ -613,15 +618,16 @@ struct AppStateTests {
 
     await service.initialize()
 
-    #expect(await consent.gatherCallCount == 1)
-    #expect(await tracking.requestCallCount == 1)
-    #expect(await !service.canShowAds)
+    #expect(consent.gatherCallCount == 1)
+    #expect(tracking.requestCallCount == 1)
+    #expect(!service.canShowAds)
   }
 
+  @MainActor
   @Test func productionAdsNeverAskForConsentWhileAdsAreDisabled() async {
-    let consent = await FakeConsentGatherer(canRequestAds: true)
-    let tracking = await FakeTrackingAuthorizationProvider()
-    let service = await ProductionAdMobService(
+    let consent = FakeConsentGatherer(canRequestAds: true)
+    let tracking = FakeTrackingAuthorizationProvider()
+    let service = ProductionAdMobService(
       configuration: Self.adsDisabledConfiguration,
       trackingAuthorization: tracking,
       consent: consent
@@ -629,9 +635,9 @@ struct AppStateTests {
 
     await service.initialize()
 
-    #expect(await consent.gatherCallCount == 0)
-    #expect(await tracking.requestCallCount == 0)
-    #expect(await !service.canShowAds)
+    #expect(consent.gatherCallCount == 0)
+    #expect(tracking.requestCallCount == 0)
+    #expect(!service.canShowAds)
   }
 
   private static var adsEnabledConfiguration: AppConfiguration {
@@ -734,6 +740,129 @@ struct AppStateTests {
     #expect(merged.regionStates.first { $0.regionID == "US-GU" }?.isVisited == false)
   }
 
+  @MainActor
+  @Test func japanAndFranceShareTheGenericRegionModel() async throws {
+    let state = AppState(defaults: testDefaults(), repository: MemoryVisitStateRepository())
+    await state.load()
+    for definition in CountrySubdivisionRegistry.definitions {
+      let regions = state.subdivisionsByCountry[definition.countryCode, default: []]
+      let shapes = state.subdivisionGeometryByCountry[definition.countryCode, default: []]
+      #expect(regions.count == definition.totalCount)
+      #expect(Set(regions.map(\.id)) == Set(shapes.map(\.code)))
+    }
+    let tokyo = try #require(state.subdivisionsByCountry["JP"]?.first { $0.id == "JP-13" })
+    #expect(tokyo.code == "13")
+    #expect(tokyo.displayOrder == 12)
+    #expect(tokyo.nativeName == "東京都")
+    #expect(tokyo.groupCode == "kanto")
+  }
+
+  @Test func progressTotalMatchesTheCatalog() async throws {
+    let eligible = try await CountryCatalog.load().filter(\.isProgressEligible)
+    #expect(eligible.count == AppState.worldCountryCount)
+  }
+
+  @MainActor
+  @Test func groupProgressCountsVisitsPerNamedGroup() async throws {
+    let state = AppState(defaults: testDefaults(), repository: MemoryVisitStateRepository())
+    await state.load()
+    await state.replaceVisitedCountries(with: ["JP", "TR"])
+    await state.replaceVisitedSubdivisions(countryCode: "JP", with: ["JP-13", "JP-14", "JP-01"])
+
+    let groups = state.subdivisionGroupProgress(countryCode: "JP")
+    #expect(groups.count == 8)
+    #expect(groups.map(\.total).reduce(0, +) == 47)
+    let kanto = try #require(groups.first { $0.code == "kanto" })
+    #expect(kanto.visited == 2)
+    #expect(kanto.total == 7)
+    // Türkiye's provinces are not grouped, so there is no breakdown to show.
+    #expect(state.subdivisionGroupProgress(countryCode: "TR").isEmpty)
+  }
+
+  @MainActor
+  @Test func unreadableSavedVisitsAreNeverOverwritten() async {
+    let repository = UnreadableVisitStateRepository()
+    let state = AppState(defaults: testDefaults(), repository: repository)
+    await state.load()
+    #expect(state.lastError != nil)
+    #expect(!state.countries.isEmpty)
+
+    await state.setVisited(true, countryCode: "JP")
+    #expect(await repository.saveCount == 0)
+
+    // Erasing everything is an explicit decision, and saving resumes after it.
+    await state.resetAllData()
+    let savesAfterReset = await repository.saveCount
+    await state.setVisited(true, countryCode: "JP")
+    #expect(await repository.saveCount == savesAfterReset + 1)
+  }
+
+  @MainActor
+  @Test func duplicateSavedStatesKeepTheNewestInsteadOfCrashing() async throws {
+    let repository = MemoryVisitStateRepository()
+    try await repository.saveData(
+      VisitData(
+        countryStates: [
+          .init(countryCode: "FR", isVisited: true, updatedAt: Date(timeIntervalSince1970: 20)),
+          .init(countryCode: "FR", isVisited: false, updatedAt: Date(timeIntervalSince1970: 10)),
+        ],
+        regionStates: [
+          .init(
+            countryCode: "FR", regionID: "FR-75", isVisited: false,
+            updatedAt: Date(timeIntervalSince1970: 10)),
+          .init(
+            countryCode: "FR", regionID: "FR-75", isVisited: true,
+            updatedAt: Date(timeIntervalSince1970: 20)),
+        ]
+      )
+    )
+    let state = AppState(defaults: testDefaults(), repository: repository)
+    await state.load()
+    #expect(state.visitedCodes == ["FR"])
+    #expect(state.visitedFranceDepartmentCodes == ["FR-75"])
+  }
+
+  @Test(arguments: [
+    ("zh_TW", "zh-Hant"), ("zh-Hant_JP", "zh-Hant"), ("zh_CN", "zh-Hans"),
+    ("zh-Hans_JP", "zh-Hans"), ("pt_PT", "pt-BR"), ("ja_JP", "ja"), ("nl_NL", "en"),
+  ])
+  func bundledNamesFollowTheInterfaceLanguage(identifier: String, expected: String) {
+    let names = Dictionary(
+      uniqueKeysWithValues: ["en", "ja", "pt-BR", "zh-Hans", "zh-Hant"].map { ($0, $0) })
+    #expect(L10n.localizedValue(in: names, locale: Locale(identifier: identifier)) == expected)
+  }
+
+  @MainActor
+  @Test func adsWaitUntilRemoveAdsOwnershipIsKnown() {
+    let store = AdEntitlementStore()
+    #expect(!store.allowsAds)
+    store.applyPurchaseState(true)
+    #expect(!store.allowsAds)
+    store.applyPurchaseState(false)
+    #expect(store.allowsAds)
+  }
+
+  @MainActor
+  @Test func overlappingAdPreparationRunsOnceAndAFailureIsRetried() async {
+    let service = FakeAdService()
+    let controller = AdServiceController(
+      configuration: Self.adsEnabledConfiguration, service: service)
+
+    async let first: Void = controller.prepare()
+    async let second: Void = controller.prepare()
+    _ = await (first, second)
+    #expect(service.initializeCallCount == 1)
+    #expect(!controller.canShowAds)
+
+    service.succeeds = true
+    await controller.prepare()
+    #expect(service.initializeCallCount == 2)
+    #expect(controller.canShowAds)
+
+    await controller.prepare()
+    #expect(service.initializeCallCount == 2)
+  }
+
   private func testDefaults() -> UserDefaults {
     let suiteName = "ColorviaTests.\(UUID().uuidString)"
     return UserDefaults(suiteName: suiteName)!
@@ -782,5 +911,55 @@ private actor MemoryVisitStateRepository: VisitStateRepository {
 
   func snapshot() -> VisitData {
     data
+  }
+}
+
+private actor UnreadableVisitStateRepository: VisitStateRepository {
+  private(set) var saveCount = 0
+
+  func loadData() async throws -> VisitData {
+    throw CocoaError(.fileReadNoPermission)
+  }
+
+  func saveData(_ data: VisitData) async throws {
+    saveCount += 1
+  }
+}
+
+@MainActor
+private final class FakeAdService: AdService {
+  var succeeds = false
+  private(set) var canShowAds = false
+  private(set) var initializeCallCount = 0
+
+  func initialize() async {
+    initializeCallCount += 1
+    try? await Task.sleep(for: .milliseconds(50))
+    canShowAds = succeeds
+  }
+}
+
+/// Shorthand for the two countries most of these tests are written around.
+extension AppState {
+  fileprivate var visitedPrefectureCodes: Set<String> {
+    visitedSubdivisionCodes(countryCode: "JP")
+  }
+
+  fileprivate var visitedFranceDepartmentCodes: Set<String> {
+    visitedSubdivisionCodes(countryCode: "FR")
+  }
+
+  fileprivate func replaceVisitedPrefectures(with codes: Set<String>) async {
+    await replaceVisitedSubdivisions(countryCode: "JP", with: codes)
+  }
+
+  fileprivate func replaceVisitedFranceDepartments(with codes: Set<String>) async {
+    await replaceVisitedSubdivisions(countryCode: "FR", with: codes)
+  }
+
+  fileprivate func setPrefectureVisited(_ visited: Bool, prefectureCode: String) async {
+    var selection = visitedPrefectureCodes
+    if visited { selection.insert(prefectureCode) } else { selection.remove(prefectureCode) }
+    await replaceVisitedPrefectures(with: selection)
   }
 }

@@ -28,11 +28,16 @@ struct ColorviaApp: App {
             await ScreenshotMode.apply(to: appState)
           }
         }
-        .task(id: scenePhase) {
-          guard scenePhase == .active else { return }
+        .task(id: shouldPrepareAds) {
+          guard shouldPrepareAds else { return }
           await adController.prepare()
         }
     }
+  }
+
+  /// Someone who bought Remove Ads is never asked for ad consent or tracking.
+  private var shouldPrepareAds: Bool {
+    scenePhase == .active && entitlementStore.allowsAds && !ScreenshotMode.isEnabled
   }
 }
 
@@ -96,9 +101,10 @@ enum ScreenshotMode {
     // actually looks like a travelled country.
     if subdivisionCountryCode == "JP" {
       let spread = Set(
-        appState.prefectures.enumerated().filter { $0.offset % 3 == 0 }.map(\.element.id)
+        appState.subdivisionsByCountry["JP", default: []]
+          .enumerated().filter { $0.offset % 3 == 0 }.map(\.element.id)
       )
-      await appState.replaceVisitedPrefectures(with: spread)
+      await appState.replaceVisitedSubdivisions(countryCode: "JP", with: spread)
     }
   }
 }

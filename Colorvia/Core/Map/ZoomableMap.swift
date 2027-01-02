@@ -1,12 +1,13 @@
 import SwiftUI
 
-struct JapanMapView: View {
-  let prefectures: [MapPrefecture]
-  let visitedCodes: Set<String>
-  var compact = false
-  var visitedColor = ColorviaTheme.accent
-  var highlightedCode: String?
-  var accessibilityLabel = L10n.text("japan_map.accessibility_label")
+/// The frame around every on-screen map: pinch and double-tap zoom from 1× to
+/// 4×, bounded panning while zoomed, and explicit zoom controls.
+struct ZoomableMap<Content: View>: View {
+  /// Compact maps are previews, drawn without the zoom controls.
+  let compact: Bool
+  let accessibilityLabel: String
+  let accessibilityValue: String
+  @ViewBuilder let content: Content
 
   @State private var scale: CGFloat = 1
   @State private var lastScale: CGFloat = 1
@@ -18,71 +19,46 @@ struct JapanMapView: View {
       ZStack(alignment: .topLeading) {
         ColorviaTheme.sea
 
-        Canvas { context, size in
-          let mapRect = fittedMapRect(in: size)
-          for prefecture in prefectures {
-            let path = path(for: prefecture, in: mapRect)
-            let fill =
-              visitedCodes.contains(prefecture.code)
-              ? visitedColor : ColorviaTheme.land
-            context.fill(path, with: .color(fill))
-            context.stroke(
-              path,
-              with: .color(
-                prefecture.code == highlightedCode
-                  ? ColorviaTheme.ink : ColorviaTheme.border.opacity(0.78)
-              ),
-              lineWidth: prefecture.code == highlightedCode ? 2 : (compact ? 0.45 : 0.7)
-            )
-          }
-        }
-        .scaleEffect(scale)
-        .offset(offset)
+        content
+          .scaleEffect(scale)
+          .offset(offset)
 
         if !compact {
-          mapControls(in: proxy.size)
+          controls(in: proxy.size)
             .padding(12)
         }
       }
       .contentShape(Rectangle())
       .clipShape(RoundedRectangle(cornerRadius: compact ? 18 : 28, style: .continuous))
-      .gesture(mapGesture(in: proxy.size))
+      .gesture(gesture(in: proxy.size))
       .onTapGesture(count: 2) {
         if scale > 1 {
-          resetMap()
+          reset()
         } else {
           setScale(2, in: proxy.size)
         }
       }
       .accessibilityLabel(accessibilityLabel)
-      .accessibilityValue(L10n.visitedPrefectureSummary(visitedCodes.count))
+      .accessibilityValue(accessibilityValue)
     }
   }
 
-  private func mapControls(in size: CGSize) -> some View {
+  private func controls(in size: CGSize) -> some View {
     HStack(spacing: 0) {
-      mapControlButton(
-        icon: "minus",
-        label: L10n.text("map.zoom_out"),
-        disabled: scale <= 1
-      ) {
+      controlButton(icon: "minus", label: L10n.text("map.zoom_out"), disabled: scale <= 1) {
         setScale(scale - 0.5, in: size)
       }
       Divider().frame(height: 20)
-      mapControlButton(
-        icon: "plus",
-        label: L10n.text("map.zoom_in"),
-        disabled: scale >= 4
-      ) {
+      controlButton(icon: "plus", label: L10n.text("map.zoom_in"), disabled: scale >= 4) {
         setScale(scale + 0.5, in: size)
       }
       Divider().frame(height: 20)
-      mapControlButton(
+      controlButton(
         icon: "arrow.counterclockwise",
         label: L10n.text("map.reset"),
         disabled: scale == 1 && offset == .zero
       ) {
-        resetMap()
+        reset()
       }
     }
     .padding(.horizontal, 3)
@@ -91,7 +67,7 @@ struct JapanMapView: View {
     .shadow(color: ColorviaTheme.ink.opacity(0.1), radius: 8, y: 3)
   }
 
-  private func mapControlButton(
+  private func controlButton(
     icon: String,
     label: String,
     disabled: Bool,
@@ -109,7 +85,7 @@ struct JapanMapView: View {
     .accessibilityLabel(label)
   }
 
-  private func mapGesture(in size: CGSize) -> some Gesture {
+  private func gesture(in size: CGSize) -> some Gesture {
     MagnifyGesture()
       .onChanged { value in
         scale = min(max(lastScale * value.magnification, 1), 4)
@@ -150,7 +126,7 @@ struct JapanMapView: View {
     }
   }
 
-  private func resetMap() {
+  private func reset() {
     withAnimation(.easeOut(duration: 0.28)) {
       scale = 1
       lastScale = 1
@@ -161,38 +137,11 @@ struct JapanMapView: View {
 
   private func clamped(_ proposedOffset: CGSize, in size: CGSize, at scale: CGFloat) -> CGSize {
     guard scale > 1 else { return .zero }
+    let maximumX = size.width * (scale - 1) / 2
+    let maximumY = size.height * (scale - 1) / 2
     return CGSize(
-      width: min(
-        max(proposedOffset.width, -size.width * (scale - 1) / 2), size.width * (scale - 1) / 2),
-      height: min(
-        max(proposedOffset.height, -size.height * (scale - 1) / 2), size.height * (scale - 1) / 2)
+      width: min(max(proposedOffset.width, -maximumX), maximumX),
+      height: min(max(proposedOffset.height, -maximumY), maximumY)
     )
-  }
-
-  private func fittedMapRect(in size: CGSize) -> CGRect {
-    let side = min(size.width * 0.92, size.height * 0.92)
-    return CGRect(
-      x: (size.width - side) / 2,
-      y: (size.height - side) / 2,
-      width: side,
-      height: side
-    )
-  }
-
-  private func path(for prefecture: MapPrefecture, in rect: CGRect) -> Path {
-    Path { path in
-      for polygon in prefecture.polygons where polygon.count > 2 {
-        let first = polygon[0]
-        path.move(
-          to: CGPoint(x: rect.minX + first.x * rect.width, y: rect.minY + first.y * rect.height)
-        )
-        for point in polygon.dropFirst() {
-          path.addLine(
-            to: CGPoint(x: rect.minX + point.x * rect.width, y: rect.minY + point.y * rect.height)
-          )
-        }
-        path.closeSubpath()
-      }
-    }
   }
 }

@@ -5,6 +5,27 @@ enum L10n {
     String(localized: key)
   }
 
+  /// Picks the entry for the interface language out of names bundled with the
+  /// map data, which are keyed like Colorvia's own 11 languages.
+  static func localizedValue(in values: [String: String], locale: Locale = .current) -> String? {
+    let languageCode = locale.language.languageCode?.identifier ?? "en"
+    return values[dataLanguageKey(for: locale)] ?? values[languageCode] ?? values["en"]
+  }
+
+  private static func dataLanguageKey(for locale: Locale) -> String {
+    let language = locale.language
+    switch language.languageCode?.identifier {
+    case "zh": return language.script == .hanTraditional ? "zh-Hant" : "zh-Hans"
+    case "pt": return "pt-BR"
+    case let code?: return code
+    case nil: return "en"
+    }
+  }
+
+  static func regionCount(_ count: Int) -> String {
+    "\(count.formatted()) \(text("unit.regions"))"
+  }
+
   static func countryCount(_ count: Int) -> String {
     if count == 1 {
       return text("format.country_count_one")
@@ -18,10 +39,6 @@ enum L10n {
 
   static func selectedCount(_ count: Int) -> String {
     String(format: text("format.selected_count"), locale: .current, count)
-  }
-
-  static func selectedPrefectureCount(_ count: Int) -> String {
-    String(format: text("format.selected_prefecture_count"), locale: .current, count)
   }
 
   static func visitedMapValue(_ count: Int) -> String {
@@ -40,10 +57,6 @@ enum L10n {
     String(format: text("format.visited_country_summary"), locale: .current, count)
   }
 
-  static func visitedPrefectureSummary(_ count: Int) -> String {
-    String(format: text("format.visited_prefecture_summary"), locale: .current, count)
-  }
-
   static func japanRowStatus(isVisited: Bool, prefectureCount: Int) -> String {
     String(
       format: text(
@@ -58,52 +71,8 @@ enum L10n {
     String(format: text("format.remove_country_prompt"), locale: .current, countryName)
   }
 
-  static func removeJapanMessage(_ prefectureCount: Int) -> String {
-    String(format: text("format.remove_japan_message"), locale: .current, prefectureCount)
-  }
-
-  static func japanExploredPercentage(_ percentage: String) -> String {
-    String(format: text("format.japan_explored"), locale: .current, percentage)
-  }
-
-  static func japanShareMessage(_ count: Int) -> String {
-    String(format: text("format.japan_share_message"), locale: .current, count)
-  }
-
-  static func prefectureFraction(_ count: Int) -> String {
-    String(format: text("format.prefecture_fraction"), locale: .current, count)
-  }
-
-  static func percentage(_ value: String) -> String {
-    String(format: text("format.percentage"), locale: .current, value)
-  }
-
-  static func number(_ value: Int) -> String {
-    String(format: text("format.number"), locale: .current, value)
-  }
-
   static func placeMatchReason(_ placeName: String) -> String {
     String(format: text("format.place_match_reason"), locale: .current, placeName)
-  }
-
-  static func selectedDepartmentCount(_ count: Int) -> String {
-    String(format: text("format.selected_department_count"), locale: .current, count)
-  }
-
-  static func visitedDepartmentSummary(_ count: Int) -> String {
-    String(format: text("format.visited_department_summary"), locale: .current, count)
-  }
-
-  static func franceDepartmentFraction(_ count: Int) -> String {
-    String(format: text("format.france_department_fraction"), locale: .current, count)
-  }
-
-  static func franceShareMessage(_ count: Int) -> String {
-    String(format: text("format.france_share_message"), locale: .current, count)
-  }
-
-  static func removeFranceMessage(_ count: Int) -> String {
-    String(format: text("format.remove_france_message"), locale: .current, count)
   }
 
   static func franceRowStatus(isVisited: Bool, departmentCount: Int) -> String {

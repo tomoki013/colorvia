@@ -17,13 +17,17 @@ ADMOB_BANNER_AD_UNIT_ID = ca-app-pub-8687520805381056/8545318350
 
 Anchored banners sit under the bottom sheet on the home map and on every
 regional map (`SubdivisionMapScreen`), never over the map or the plus button.
-Both are skipped on screens shorter than 700 pt. The Remove Ads purchase hides
+Both are skipped when the window is shorter than 700 pt, measured live so a
+folding iPhone is re-evaluated when it opens or closes. The Remove Ads purchase hides
 every placement and also unlocks the four supporter map colours.
 
 ## Startup order
 
-`AdServiceController.prepare()` runs once per active scene and never blocks app
-startup or local data loading:
+`AdServiceController.prepare()` never blocks app startup or local data loading.
+It waits until StoreKit has said whether Remove Ads is owned, and never runs for
+owners, so they see neither the consent form nor the tracking alert. Overlapping
+calls join the one in progress, and a failed attempt is retried the next time
+the app becomes active:
 
 1. UMP consent info update, then `ConsentForm.loadAndPresentIfRequired`.
 2. ATT (`ATTrackingManager.requestTrackingAuthorization`) once UMP has had its
