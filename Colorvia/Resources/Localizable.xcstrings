@@ -15763,6 +15763,432 @@
         }
       }
     },
+    "updates.v1_1_0.change1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistics on regional maps now show your progress area by area"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地域マップの統計に、地方ごとの達成状況を表示"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las estadísticas de los mapas regionales muestran tu progreso zona por zona"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les statistiques des cartes régionales affichent votre progression zone par zone"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Statistik der Regionalkarten zeigt den Fortschritt nach Gebieten"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le statistiche delle mappe regionali mostrano i progressi zona per zona"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As estatísticas dos mapas regionais mostram seu progresso por área"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지역 지도 통계에 권역별 달성 현황을 표시"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地区地图的统计现在会按区域显示进度"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地區地圖的統計現在會依區域顯示進度"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Статистика на картах регионов показывает прогресс по отдельным областям"
+          }
+        }
+      }
+    },
+    "updates.v1_1_0.change2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Much faster place search that also shows which place matched"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地名検索を大幅に高速化し、一致した地名も表示"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Búsqueda de lugares mucho más rápida, que también muestra el lugar encontrado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherche de lieux bien plus rapide, avec le nom du lieu correspondant"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deutlich schnellere Ortssuche, die auch den gefundenen Ort anzeigt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ricerca dei luoghi molto più veloce, che mostra anche il luogo trovato"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca de lugares muito mais rápida, que também mostra o lugar encontrado"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "장소 검색이 훨씬 빨라지고 일치한 지명도 표시"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地名搜索大幅提速，并显示匹配到的地名"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地名搜尋大幅加快，並顯示符合的地名"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск мест стал намного быстрее и показывает найденное место"
+          }
+        }
+      }
+    },
+    "updates.v1_1_0.change3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buttons no longer move when an ad appears"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告が表示されても、ボタンの位置が動かないように"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los botones ya no se mueven cuando aparece un anuncio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les boutons ne bougent plus lorsqu’une publicité s’affiche"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schaltflächen verschieben sich nicht mehr, wenn Werbung erscheint"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I pulsanti non si spostano più quando appare una pubblicità"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os botões não mudam mais de lugar quando um anúncio aparece"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "광고가 표시되어도 버튼 위치가 움직이지 않도록 개선"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "广告出现时，按钮位置不再移动"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "廣告出現時，按鈕位置不再移動"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопки больше не сдвигаются при появлении рекламы"
+          }
+        }
+      }
+    },
+    "updates.v1_1_0.change4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fixed ads that could appear at launch after buying “Remove Ads”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「広告を削除」の購入後も、起動直後に広告が出ることがある問題を修正"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corregido: podían aparecer anuncios al abrir la app tras comprar “Eliminar anuncios”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Correction : des publicités pouvaient apparaître au lancement après l’achat de « Supprimer les publicités »"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behoben: Nach dem Kauf von „Werbung entfernen“ konnte beim Start Werbung erscheinen"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corretto: all’avvio potevano apparire pubblicità dopo l’acquisto di “Rimuovi pubblicità”"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corrigido: anúncios podiam aparecer ao abrir o app após a compra de “Remover anúncios”"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘광고 제거’ 구매 후에도 실행 직후 광고가 나타날 수 있던 문제 수정"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修复了购买“移除广告”后启动时仍可能出现广告的问题"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修正購買「移除廣告」後啟動時仍可能出現廣告的問題"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исправлено: после покупки «Убрать рекламу» при запуске могла появляться реклама"
+          }
+        }
+      }
+    },
+    "updates.v1_1_0.change5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Better protection for your travel records when they can’t be read"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記録を読み込めないときに、保存済みのデータを守る仕組みを強化"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor protección de tus registros de viaje cuando no se pueden leer"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meilleure protection de vos voyages enregistrés lorsqu’ils ne peuvent pas être lus"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Besserer Schutz Ihrer Reisedaten, wenn sie nicht gelesen werden können"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maggiore protezione dei tuoi viaggi salvati quando non possono essere letti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais proteção para seus registros de viagem quando não podem ser lidos"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기록을 읽을 수 없을 때 저장된 데이터를 더 안전하게 보호"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取记录时，更好地保护已保存的数据"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取紀錄時，更妥善地保護已儲存的資料"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надёжнее защищены записи о поездках, если их не удаётся прочитать"
+          }
+        }
+      }
+    },
+    "updates.v1_1_0.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progress by area on your regional maps, faster place search, and fixes that make the app steadier to use."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地域マップでの地方ごとの記録、速くなった地名検索、そして安心して使うための修正です。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progreso por zonas en tus mapas regionales, búsqueda de lugares más rápida y correcciones para un uso más estable."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progression par zone sur vos cartes régionales, recherche de lieux plus rapide et corrections pour une app plus stable."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortschritt nach Gebieten auf Ihren Regionalkarten, schnellere Ortssuche und Korrekturen für mehr Stabilität."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progressi per zona sulle mappe regionali, ricerca dei luoghi più veloce e correzioni per un uso più stabile."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Progresso por área nos mapas regionais, busca de lugares mais rápida e correções para um uso mais estável."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지역 지도의 권역별 기록, 더 빨라진 장소 검색, 그리고 안심하고 쓸 수 있도록 한 수정 사항입니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地区地图可按区域查看进度，地名搜索更快，并修复了若干问题，使用更安心。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地區地圖可依區域查看進度，地名搜尋更快，並修正了若干問題，使用更安心。"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прогресс по областям на картах регионов, более быстрый поиск мест и исправления для стабильной работы."
+          }
+        }
+      }
+    },
     "world_share.full_poster": {
       "extractionState": "manual",
       "localizations": {

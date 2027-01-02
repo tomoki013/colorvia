@@ -1,9 +1,9 @@
-• Verknüpfungen auf der Startseite zu den Regionalkarten besuchter Länder
+• Die Statistik der Regionalkarten zeigt den Fortschritt nach Gebieten
 
-• Länder mit Regionalkarte sind in der Länderliste markiert
+• Deutlich schnellere Ortssuche, die auch den gefundenen Ort anzeigt
 
-• Direkt aus Länder- und Regionalkarten Kontakt zu einer Karte aufnehmen
+• Schaltflächen verschieben sich nicht mehr, wenn Werbung erscheint
 
-• „Werbung entfernen“ schaltet jetzt auch vier exklusive Kartenfarben frei
+• Behoben: Nach dem Kauf von „Werbung entfernen“ konnte beim Start Werbung erscheinen
 
-• Klarere Kauf- und Wiederherstellungsmeldungen, mit erneutem Versuch, wenn der Store nicht erreichbar ist
+• Besserer Schutz Ihrer Reisedaten, wenn sie nicht gelesen werden können

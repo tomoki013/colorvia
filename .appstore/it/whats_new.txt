@@ -1,9 +1,9 @@
-• Scorciatoie nella Home verso le mappe regionali dei paesi visitati
+• Le statistiche delle mappe regionali mostrano i progressi zona per zona
 
-• L’elenco dei paesi segnala quelli con mappa regionale
+• Ricerca dei luoghi molto più veloce, che mostra anche il luogo trovato
 
-• Contattaci su una mappa direttamente dalla schermata del paese o della mappa regionale
+• I pulsanti non si spostano più quando appare una pubblicità
 
-• “Rimuovi pubblicità” sblocca anche quattro colori esclusivi della mappa
+• Corretto: all’avvio potevano apparire pubblicità dopo l’acquisto di “Rimuovi pubblicità”
 
-• Messaggi di acquisto e ripristino più chiari, con nuovo tentativo se lo store non risponde
+• Maggiore protezione dei tuoi viaggi salvati quando non possono essere letti

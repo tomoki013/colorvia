@@ -1,9 +1,9 @@
-• Accesos directos en Inicio a los mapas regionales de los países visitados
+• Las estadísticas de los mapas regionales muestran tu progreso zona por zona
 
-• La lista de países marca los que tienen mapa regional
+• Búsqueda de lugares mucho más rápida, que también muestra el lugar encontrado
 
-• Contáctanos sobre un mapa desde la pantalla del país o del mapa regional
+• Los botones ya no se mueven cuando aparece un anuncio
 
-• “Eliminar anuncios” ahora también desbloquea cuatro colores de mapa exclusivos
+• Corregido: podían aparecer anuncios al abrir la app tras comprar “Eliminar anuncios”
 
-• Mensajes de compra y restauración más claros, con reintento si la tienda no responde
+• Mejor protección de tus registros de viaje cuando no se pueden leer
