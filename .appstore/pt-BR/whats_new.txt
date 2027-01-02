@@ -1,9 +1,9 @@
-• Atalhos na tela inicial para os mapas regionais dos países visitados
+• As estatísticas dos mapas regionais mostram seu progresso por área
 
-• A lista de países indica os que têm mapa regional
+• Busca de lugares muito mais rápida, que também mostra o lugar encontrado
 
-• Fale conosco sobre um mapa direto da tela do país ou do mapa regional
+• Os botões não mudam mais de lugar quando um anúncio aparece
 
-• “Remover anúncios” agora também libera quatro cores de mapa exclusivas
+• Corrigido: anúncios podiam aparecer ao abrir o app após a compra de “Remover anúncios”
 
-• Mensagens de compra e restauração mais claras, com nova tentativa se a loja não responder
+• Mais proteção para seus registros de viagem quando não podem ser lidos

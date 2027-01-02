@@ -2,7 +2,8 @@ name: iOS CI
 
 on:
   push:
-    branches: [main]
+    # release too: a release candidate needs a passing run on its exact commit.
+    branches: [main, release]
   pull_request:
 
 permissions:

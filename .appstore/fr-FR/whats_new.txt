@@ -1,9 +1,9 @@
-• Raccourcis sur l’accueil vers les cartes régionales des pays visités
+• Les statistiques des cartes régionales affichent votre progression zone par zone
 
-• La liste des pays signale ceux qui ont une carte régionale
+• Recherche de lieux bien plus rapide, avec le nom du lieu correspondant
 
-• Contactez-nous au sujet d’une carte depuis l’écran du pays ou de la carte régionale
+• Les boutons ne bougent plus lorsqu’une publicité s’affiche
 
-• « Supprimer les publicités » débloque aussi quatre couleurs de carte exclusives
+• Correction : des publicités pouvaient apparaître au lancement après l’achat de « Supprimer les publicités »
 
-• Messages d’achat et de restauration plus clairs, avec nouvel essai si la boutique est injoignable
+• Meilleure protection de vos voyages enregistrés lorsqu’ils ne peuvent pas être lus
