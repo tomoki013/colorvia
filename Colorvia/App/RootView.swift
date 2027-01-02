@@ -14,6 +14,19 @@ struct RootView: View {
       }
     }
     .animation(.easeInOut(duration: 0.35), value: appState.hasCompletedOnboarding)
+    // Loading and saving failures: without this a visit that could not be
+    // written looked saved until the next launch.
+    .alert(
+      Text(verbatim: "Colorvia"),
+      isPresented: Binding(
+        get: { appState.lastError != nil },
+        set: { if !$0 { appState.lastError = nil } }
+      )
+    ) {
+      Button("OK", role: .cancel) {}
+    } message: {
+      Text(appState.lastError ?? "")
+    }
   }
 }
 

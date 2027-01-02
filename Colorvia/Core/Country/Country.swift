@@ -182,10 +182,6 @@ struct VisitData: Codable, Hashable, Sendable {
 
 enum CountryCatalog {
   static func load() async throws -> [Country] {
-    guard let url = Bundle.main.url(forResource: "countries", withExtension: "json") else {
-      throw CocoaError(.fileNoSuchFile)
-    }
-    let data = try Data(contentsOf: url)
-    return try JSONDecoder().decode([Country].self, from: data)
+    try await BundledJSON.load(resourceName: "countries")
   }
 }

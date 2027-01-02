@@ -5,20 +5,6 @@ struct Prefecture: Identifiable, Codable, Hashable, Sendable {
   let englishName: String
   let japaneseName: String
   let region: JapanRegion
-
-  var localizedName: String {
-    Locale.current.language.languageCode?.identifier == "ja" ? japaneseName : englishName
-  }
-
-  var searchableText: String {
-    [japaneseName, englishName, id]
-      .joined(separator: " ")
-      .folding(
-        options: [.caseInsensitive, .widthInsensitive, .diacriticInsensitive],
-        locale: .current
-      )
-      .lowercased()
-  }
 }
 
 enum JapanRegion: String, Codable, CaseIterable, Sendable {
@@ -47,10 +33,24 @@ enum JapanRegion: String, Codable, CaseIterable, Sendable {
 
 enum PrefectureCatalog {
   static func load() async throws -> [Prefecture] {
-    guard let url = Bundle.main.url(forResource: "prefectures", withExtension: "json") else {
-      throw CocoaError(.fileNoSuchFile)
-    }
-    let data = try Data(contentsOf: url)
-    return try JSONDecoder().decode([Prefecture].self, from: data)
+    try await BundledJSON.load(resourceName: "prefectures")
+  }
+}
+
+extension Prefecture {
+  func recordableRegion(displayOrder: Int) -> RecordableRegion {
+    RecordableRegion(
+      id: id,
+      countryCode: "JP",
+      code: id.replacingOccurrences(of: "JP-", with: ""),
+      nativeName: japaneseName,
+      localizedNames: ["en": englishName, "ja": japaneseName],
+      sourceUnitIDs: [id],
+      groupCode: region.rawValue,
+      // Already in the interface language, which "en" is the fallback for.
+      localizedGroupNames: ["en": region.localizedName, "ja": region.localizedName],
+      displayOrder: displayOrder,
+      semanticType: .administrative
+    )
   }
 }

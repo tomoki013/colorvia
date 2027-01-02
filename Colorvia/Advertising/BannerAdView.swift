@@ -13,7 +13,7 @@ struct BannerAdView: UIViewRepresentable {
     let bannerView = BannerView(adSize: AdSizeBanner)
     bannerView.adUnitID = AdMobConfiguration.bannerAdUnitID
     bannerView.delegate = context.coordinator
-    bannerView.rootViewController = Self.presentingViewController()
+    bannerView.rootViewController = PresentingViewController.root()
     bannerView.backgroundColor = .clear
 
     if AdMobConfiguration.bannerAdUnitID == nil {
@@ -26,14 +26,8 @@ struct BannerAdView: UIViewRepresentable {
 
   func updateUIView(_ uiView: BannerView, context: Context) {
     if uiView.rootViewController == nil {
-      uiView.rootViewController = Self.presentingViewController()
+      uiView.rootViewController = PresentingViewController.root()
     }
-  }
-
-  private static func presentingViewController() -> UIViewController? {
-    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
-    return scenes.flatMap(\.windows).first(where: \.isKeyWindow)?.rootViewController
-      ?? scenes.first?.windows.first?.rootViewController
   }
 
   final class Coordinator: NSObject, BannerViewDelegate {

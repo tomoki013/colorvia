@@ -1,5 +1,5 @@
 # managed-by: tomokichi-ios-release-mcp (see .app-dev-mcp.json)
-# template-version: 2
+# template-version: 3
 name: Release
 
 # Fires only when a PR into main is merged — and only treats it as a
@@ -11,6 +11,9 @@ on:
       - closed
     branches:
       - main
+
+permissions:
+  contents: read
 
 jobs:
   release:
@@ -71,5 +74,5 @@ jobs:
 
       - name: Next step
         run: |
-      echo "Git side is ready. Submit via App Store Connect (tomokichi-app-store-connect-mcp)," >> ${GITHUB_STEP_SUMMARY}
+          echo "Git side is ready. Submit via App Store Connect (tomokichi-app-store-connect-mcp)," >> ${GITHUB_STEP_SUMMARY}
           echo "then run finish_release once the version is live." >> ${GITHUB_STEP_SUMMARY}

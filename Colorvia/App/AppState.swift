@@ -1,20 +1,13 @@
 import Foundation
 import Observation
-import SwiftUI
 
 @MainActor
 @Observable
 final class AppState {
   private(set) var countries: [Country] = []
-  private(set) var mapCountries: [MapCountry] = []
-  private(set) var prefectures: [Prefecture] = []
-  private(set) var mapPrefectures: [MapPrefecture] = []
-  private(set) var japanPlaceAliases: [PlaceSearchAlias] = []
-  private(set) var franceDepartments: [FranceDepartment] = []
-  private(set) var mapFranceDepartments: [MapPrefecture] = []
-  private(set) var francePlaceAliases: [PlaceSearchAlias] = []
+  private(set) var mapCountries: [MapShape] = []
   private(set) var subdivisionsByCountry: [String: [AdministrativeSubdivision]] = [:]
-  private(set) var subdivisionGeometryByCountry: [String: [MapPrefecture]] = [:]
+  private(set) var subdivisionGeometryByCountry: [String: [MapShape]] = [:]
   private(set) var visitedCodes: Set<String> = []
   private(set) var visitedSubdivisionCodesByCountry: [String: Set<String>] = [:]
   private(set) var isLoading = true
@@ -30,6 +23,10 @@ final class AppState {
 
   private let repository: any VisitStateRepository
   private let defaults: UserDefaults
+  /// False until the saved visits have been read. While it is, nothing is
+  /// written: saving the empty starting state would erase records that are
+  /// still on disk but could not be read this time.
+  private var canPersist = false
   private var countryVisitStatesByCode: [String: CountryVisitState] = [:]
   private var regionVisitStatesByCountry: [String: [String: RegionVisitState]] = [:]
 
@@ -49,93 +46,49 @@ final class AppState {
   }
 
   func load() async {
+    async let visitData = repository.loadData()
     do {
       async let loadedCountries = CountryCatalog.load()
       async let loadedMap = WorldMapStore.load()
-      async let loadedPrefectures = PrefectureCatalog.load()
-      async let loadedJapanMap = JapanMapStore.load()
-      async let loadedJapanAliases = PlaceSearchIndexStore.load(
-        resourceName: "japan-place-search-index"
-      )
-      async let loadedFranceDepartments = FranceDepartmentStore.load()
-      async let loadedFranceMap = FranceMapStore.load()
-      async let loadedFranceAliases = PlaceSearchIndexStore.load(
-        resourceName: "france-place-search-index"
-      )
-      async let visitData = repository.loadData()
-      async let additionalSubdivisions = Self.loadAdditionalSubdivisionResources()
+      async let loadedSubdivisions = Self.loadSubdivisionResources()
       countries = try await loadedCountries
       mapCountries = try await loadedMap
-      prefectures = try await loadedPrefectures
-      mapPrefectures = try await loadedJapanMap
-      japanPlaceAliases = try await loadedJapanAliases
-      franceDepartments = try await loadedFranceDepartments
-      mapFranceDepartments = try await loadedFranceMap
-      francePlaceAliases = try await loadedFranceAliases
-      let additional = try await additionalSubdivisions
-      subdivisionsByCountry = additional.catalogs
-      subdivisionGeometryByCountry = additional.geometries
-      subdivisionsByCountry["JP"] = prefectures.map { prefecture in
-        AdministrativeSubdivision(
-          id: prefecture.id,
-          countryCode: "JP",
-          code: prefecture.id.replacingOccurrences(of: "JP-", with: ""),
-          nativeName: prefecture.japaneseName,
-          localizedNames: [
-            "en": prefecture.englishName,
-            "ja": prefecture.japaneseName,
-          ],
-          sourceUnitIDs: [prefecture.id],
-          groupCode: prefecture.region.rawValue,
-          localizedGroupNames: [
-            "en": prefecture.region.localizedName,
-            "ja": prefecture.region.localizedName,
-          ],
-          displayOrder: prefectures.firstIndex(of: prefecture) ?? 0,
-          semanticType: .administrative
-        )
-      }
-      subdivisionGeometryByCountry["JP"] = mapPrefectures
-      subdivisionsByCountry["FR"] = franceDepartments.map { department in
-        AdministrativeSubdivision(
-          id: department.id,
-          countryCode: "FR",
-          code: department.code,
-          nativeName: department.nativeName,
-          localizedNames: department.localizedNames
-            ?? ["en": department.nativeName, "fr": department.nativeName],
-          sourceUnitIDs: [department.id],
-          groupCode: department.groupCode,
-          localizedGroupNames: [
-            "en": department.groupName,
-            "fr": department.groupName,
-          ],
-          displayOrder: department.displayOrder,
-          semanticType: .administrative
-        )
-      }
-      subdivisionGeometryByCountry["FR"] = mapFranceDepartments
-      let data = try await visitData
-      visitedCodes = Set(data.countryStates.filter(\.isVisited).map(\.countryCode))
-      countryVisitStatesByCode = Dictionary(
-        uniqueKeysWithValues: data.countryStates.map { ($0.countryCode, $0) }
-      )
-      for country in countries where countryVisitStatesByCode[country.id] == nil {
-        countryVisitStatesByCode[country.id] = CountryVisitState(
-          countryCode: country.id,
-          isVisited: false,
-          updatedAt: .distantPast
-        )
-      }
-      regionVisitStatesByCountry = Dictionary(
-        grouping: data.regionStates,
-        by: \.countryCode
-      ).mapValues { Dictionary(uniqueKeysWithValues: $0.map { ($0.regionID, $0) }) }
-      rebuildVisitedSubdivisionCodes()
+      (subdivisionsByCountry, subdivisionGeometryByCountry) = try await loadedSubdivisions
+    } catch {
+      lastError = error.localizedDescription
+    }
+    do {
+      apply(try await visitData)
+      canPersist = true
     } catch {
       lastError = error.localizedDescription
     }
     isLoading = false
+  }
+
+  private func apply(_ data: VisitData) {
+    countryVisitStatesByCode = Dictionary(
+      data.countryStates.map { ($0.countryCode, $0) },
+      uniquingKeysWith: { $0.updatedAt >= $1.updatedAt ? $0 : $1 }
+    )
+    visitedCodes = Set(countryVisitStatesByCode.values.filter(\.isVisited).map(\.countryCode))
+    for country in countries where countryVisitStatesByCode[country.id] == nil {
+      countryVisitStatesByCode[country.id] = CountryVisitState(
+        countryCode: country.id,
+        isVisited: false,
+        updatedAt: .distantPast
+      )
+    }
+    regionVisitStatesByCountry = Dictionary(
+      grouping: data.regionStates,
+      by: \.countryCode
+    ).mapValues { states in
+      Dictionary(
+        states.map { ($0.regionID, $0) },
+        uniquingKeysWith: { $0.updatedAt >= $1.updatedAt ? $0 : $1 }
+      )
+    }
+    rebuildVisitedSubdivisionCodes()
   }
 
   func completeOnboarding(with codes: Set<String>) async {
@@ -166,32 +119,6 @@ final class AppState {
       visitedCodes.remove(countryCode)
       clearVisitedRegions(countryCode: countryCode, updatedAt: Date())
     }
-    await persist()
-  }
-
-  func setPrefectureVisited(_ visited: Bool, prefectureCode: String) async {
-    var selection = visitedPrefectureCodes
-    if visited { selection.insert(prefectureCode) } else { selection.remove(prefectureCode) }
-    await replaceVisitedPrefectures(with: selection)
-  }
-
-  func replaceVisitedPrefectures(with codes: Set<String>) async {
-    guard visitedCodes.contains("JP") else { return }
-    updateRegionSelection(
-      countryCode: "JP",
-      selection: codes,
-      validCodes: Set(prefectures.map(\.id))
-    )
-    await persist()
-  }
-
-  func replaceVisitedFranceDepartments(with codes: Set<String>) async {
-    guard visitedCodes.contains("FR") else { return }
-    updateRegionSelection(
-      countryCode: "FR",
-      selection: codes,
-      validCodes: Set(franceDepartments.map(\.id))
-    )
     await persist()
   }
 
@@ -228,6 +155,7 @@ final class AppState {
     defaults.set(false, forKey: PreferenceKeys.onboardingCompleted)
     do {
       try await repository.resetData()
+      canPersist = true
     } catch {
       lastError = error.localizedDescription
     }
@@ -246,13 +174,7 @@ final class AppState {
   ) async throws {
     let decoded = try FileVisitStateRepository.decode(data)
     let validCountryCodes = Set(countries.map(\.id))
-    var validSubdivisionCodes: [String: Set<String>] = [
-      "JP": Set(prefectures.map(\.id)),
-      "FR": Set(franceDepartments.map(\.id)),
-    ]
-    for (countryCode, subdivisions) in subdivisionsByCountry {
-      validSubdivisionCodes[countryCode] = Set(subdivisions.map(\.id))
-    }
+    let validSubdivisionCodes = subdivisionsByCountry.mapValues { Set($0.map(\.id)) }
 
     var importedCountryCodes = Set(
       decoded.countryStates
@@ -276,17 +198,20 @@ final class AppState {
     }
 
     let now = Date()
+    let importedUpdatedAt = Dictionary(
+      decoded.countryStates.map { ($0.countryCode, $0.updatedAt) },
+      uniquingKeysWith: max
+    )
     visitedCodes = importedCountryCodes
     countryVisitStatesByCode = Dictionary(
       uniqueKeysWithValues: countries.map { country in
-        let imported = decoded.countryStates.first { $0.countryCode == country.id }
         let isVisited = importedCountryCodes.contains(country.id)
         return (
           country.id,
           CountryVisitState(
             countryCode: country.id,
             isVisited: isVisited,
-            updatedAt: imported?.updatedAt ?? now
+            updatedAt: importedUpdatedAt[country.id] ?? now
           )
         )
       }
@@ -299,6 +224,8 @@ final class AppState {
       regionVisitStatesByCountry[state.countryCode, default: [:]][state.regionID] = state
     }
     rebuildVisitedSubdivisionCodes()
+    // An import deliberately replaces whatever was there.
+    canPersist = true
     await persist()
   }
 
@@ -332,24 +259,16 @@ final class AppState {
     arePremiumColorsUnlocked = unlocked
   }
 
+  /// The countries counted towards "how much of the world": 193 UN members
+  /// and 2 observers, the ones marked `isProgressEligible` in the catalog.
+  nonisolated static let worldCountryCount = 195
+
   var visitedCountryCount: Int {
     countries.lazy.filter { $0.isProgressEligible && self.visitedCodes.contains($0.id) }.count
   }
 
   var worldPercentage: Double {
-    Double(visitedCountryCount) / 195.0 * 100
-  }
-
-  var visitedPrefectureCount: Int {
-    visitedPrefectureCodes.count
-  }
-
-  var visitedPrefectureCodes: Set<String> {
-    visitedSubdivisionCodesByCountry["JP"] ?? []
-  }
-
-  var visitedFranceDepartmentCodes: Set<String> {
-    visitedSubdivisionCodesByCountry["FR"] ?? []
+    Double(visitedCountryCount) / Double(Self.worldCountryCount) * 100
   }
 
   func visitedSubdivisionCodes(countryCode: String) -> Set<String> {
@@ -368,35 +287,31 @@ final class AppState {
     return Double(visitedSubdivisionCount(countryCode: countryCode)) / Double(total) * 100
   }
 
-  func visitedSubdivisionCount(countryCode: String, groupCode: String) -> Int {
-    subdivisionsByCountry[countryCode, default: []].lazy.filter {
-      $0.groupCode == groupCode
-        && self.visitedSubdivisionCodes(countryCode: countryCode).contains($0.id)
-    }.count
-  }
-
-  var visitedFranceDepartmentCount: Int {
-    visitedFranceDepartmentCodes.count
-  }
-
-  var francePercentage: Double {
-    Double(visitedFranceDepartmentCount) / 101.0 * 100
-  }
-
-  func visitedFranceDepartmentCount(in groupCode: String) -> Int {
-    franceDepartments.lazy.filter {
-      $0.groupCode == groupCode && self.visitedFranceDepartmentCodes.contains($0.id)
-    }.count
-  }
-
-  var japanPercentage: Double {
-    Double(visitedPrefectureCount) / 47.0 * 100
-  }
-
-  func visitedPrefectureCount(in region: JapanRegion) -> Int {
-    prefectures.lazy.filter {
-      $0.region == region && self.visitedPrefectureCodes.contains($0.id)
-    }.count
+  /// Visits per named group (Kantō, Wallonia, …) in map order.
+  /// Empty for countries whose regions are not grouped, or form one group.
+  func subdivisionGroupProgress(countryCode: String) -> [SubdivisionGroupProgress] {
+    let visited = visitedSubdivisionCodes(countryCode: countryCode)
+    var groups: [SubdivisionGroupProgress] = []
+    var indexByCode: [String: Int] = [:]
+    for subdivision in subdivisionsByCountry[countryCode, default: []]
+    where !subdivision.groupCode.isEmpty {
+      let index: Int
+      if let known = indexByCode[subdivision.groupCode] {
+        index = known
+      } else {
+        index = groups.count
+        indexByCode[subdivision.groupCode] = index
+        groups.append(
+          SubdivisionGroupProgress(
+            code: subdivision.groupCode,
+            name: subdivision.localizedGroupName
+          )
+        )
+      }
+      groups[index].total += 1
+      if visited.contains(subdivision.id) { groups[index].visited += 1 }
+    }
+    return groups.count > 1 ? groups : []
   }
 
   func visitedCount(in continent: Continent) -> Int {
@@ -404,6 +319,7 @@ final class AppState {
   }
 
   private func persist() async {
+    guard canPersist else { return }
     do {
       try await repository.saveData(currentVisitData())
     } catch {
@@ -463,33 +379,24 @@ final class AppState {
     }
   }
 
-  nonisolated private static func loadAdditionalSubdivisionResources() async throws -> (
+  nonisolated private static func loadSubdivisionResources() async throws -> (
     catalogs: [String: [AdministrativeSubdivision]],
-    geometries: [String: [MapPrefecture]]
+    geometries: [String: [MapShape]]
   ) {
-    let definitions = CountrySubdivisionRegistry.definitions.filter {
-      !["JP", "FR"].contains($0.countryCode)
-    }
-    return try await withThrowingTaskGroup(
-      of: (String, [AdministrativeSubdivision], [MapPrefecture]).self
+    try await withThrowingTaskGroup(
+      of: (String, [AdministrativeSubdivision], [MapShape]).self
     ) { group in
-      for definition in definitions {
+      for definition in CountrySubdivisionRegistry.definitions {
         group.addTask {
-          async let catalog = AdministrativeSubdivisionStore.load(
-            resourceName: definition.catalogResourceName
-          )
+          async let catalog = AdministrativeSubdivisionStore.loadCatalog(for: definition)
           async let geometry = AdministrativeSubdivisionStore.loadGeometry(
             resourceName: definition.geometryResourceName
           )
-          return (
-            definition.countryCode,
-            try await catalog,
-            try await geometry
-          )
+          return (definition.countryCode, try await catalog, try await geometry)
         }
       }
       var catalogs: [String: [AdministrativeSubdivision]] = [:]
-      var geometries: [String: [MapPrefecture]] = [:]
+      var geometries: [String: [MapShape]] = [:]
       for try await (countryCode, catalog, geometry) in group {
         catalogs[countryCode] = catalog
         geometries[countryCode] = geometry
@@ -499,120 +406,21 @@ final class AppState {
   }
 }
 
+struct SubdivisionGroupProgress: Identifiable, Equatable, Sendable {
+  var id: String { code }
+  let code: String
+  let name: String
+  var visited = 0
+  var total = 0
+}
+
 enum VisitDataImportError: LocalizedError, Equatable {
   case unvisitedParentCountries([String])
 
   var errorDescription: String? {
     switch self {
     case .unvisitedParentCountries(let codes):
-      "地域データがありますが、親の国が未訪問です: \(codes.joined(separator: ", "))"
-    }
-  }
-}
-
-enum PreferenceKeys {
-  static let onboardingCompleted = "onboarding.completed"
-  static let appearance = "appearance"
-  static let mapColor = "mapColor"
-}
-
-enum MapColorPreference: String, Codable, CaseIterable, Sendable {
-  case teal
-  case ocean
-  case coral
-  case amber
-  // Supporter colours, unlocked by the Remove Ads purchase.
-  case lavender
-  case rose
-  case forest
-  case indigo
-
-  var isPremium: Bool {
-    switch self {
-    case .teal, .ocean, .coral, .amber: false
-    case .lavender, .rose, .forest, .indigo: true
-    }
-  }
-
-  var localizedName: String {
-    switch self {
-    case .teal: L10n.text("settings.map_color.teal")
-    case .ocean: L10n.text("settings.map_color.ocean")
-    case .coral: L10n.text("settings.map_color.coral")
-    case .amber: L10n.text("settings.map_color.amber")
-    case .lavender: L10n.text("settings.map_color.lavender")
-    case .rose: L10n.text("settings.map_color.rose")
-    case .forest: L10n.text("settings.map_color.forest")
-    case .indigo: L10n.text("settings.map_color.indigo")
-    }
-  }
-
-  var color: Color {
-    switch self {
-    case .teal:
-      ColorviaTheme.accent
-    case .ocean:
-      Color(
-        uiColor: UIColor { traits in
-          traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0.34, green: 0.65, blue: 0.91, alpha: 1)
-            : UIColor(red: 0.20, green: 0.49, blue: 0.76, alpha: 1)
-        })
-    case .coral:
-      Color(
-        uiColor: UIColor { traits in
-          traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0.94, green: 0.48, blue: 0.43, alpha: 1)
-            : UIColor(red: 0.82, green: 0.32, blue: 0.29, alpha: 1)
-        })
-    case .amber:
-      Color(
-        uiColor: UIColor { traits in
-          traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0.95, green: 0.68, blue: 0.24, alpha: 1)
-            : UIColor(red: 0.78, green: 0.49, blue: 0.08, alpha: 1)
-        })
-    case .lavender:
-      Self.adaptive(light: (0.53, 0.44, 0.78), dark: (0.70, 0.62, 0.94))
-    case .rose:
-      Self.adaptive(light: (0.80, 0.33, 0.52), dark: (0.95, 0.53, 0.68))
-    case .forest:
-      Self.adaptive(light: (0.22, 0.52, 0.30), dark: (0.42, 0.74, 0.48))
-    case .indigo:
-      Self.adaptive(light: (0.27, 0.31, 0.68), dark: (0.52, 0.57, 0.95))
-    }
-  }
-
-  private static func adaptive(
-    light: (Double, Double, Double),
-    dark: (Double, Double, Double)
-  ) -> Color {
-    Color(
-      uiColor: UIColor { traits in
-        let rgb = traits.userInterfaceStyle == .dark ? dark : light
-        return UIColor(red: rgb.0, green: rgb.1, blue: rgb.2, alpha: 1)
-      })
-  }
-}
-
-enum AppearancePreference: String, Codable, CaseIterable, Sendable {
-  case system
-  case light
-  case dark
-
-  var colorScheme: ColorScheme? {
-    switch self {
-    case .system: nil
-    case .light: .light
-    case .dark: .dark
-    }
-  }
-
-  var localizedName: String {
-    switch self {
-    case .system: L10n.text("settings.appearance.system")
-    case .light: L10n.text("settings.appearance.light")
-    case .dark: L10n.text("settings.appearance.dark")
+      "\(L10n.text("settings.import_parent_title")) \(codes.joined(separator: ", "))"
     }
   }
 }

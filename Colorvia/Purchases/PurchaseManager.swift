@@ -31,16 +31,18 @@ final class PurchaseManager {
     self.entitlementStore = entitlementStore
   }
 
-  /// Loads the product, applies any existing entitlement, and starts listening
-  /// for transactions from renewals, family sharing, or other devices.
+  /// Starts listening for transactions from other devices, refunds and family
+  /// sharing, applies any existing entitlement, then loads the product.
+  /// The entitlement comes first because it is answered from the device: owners
+  /// must not see ads while the App Store request is slow or offline.
   func start() async {
     guard !didStart else { return }
     didStart = true
     updatesTask = Task { [weak self] in
       await self?.observeTransactionUpdates()
     }
-    await loadProducts()
     await refreshEntitlements()
+    await loadProducts()
   }
 
   /// Safe to call repeatedly: does nothing once the product is in hand or
@@ -72,7 +74,7 @@ final class PurchaseManager {
       switch result {
       case .success(let verification):
         let transaction = try checkVerified(verification)
-        await apply(transaction)
+        apply(transaction)
         await transaction.finish()
       case .userCancelled, .pending:
         break
@@ -106,7 +108,7 @@ final class PurchaseManager {
   private func observeTransactionUpdates() async {
     for await update in Transaction.updates {
       guard let transaction = try? checkVerified(update) else { continue }
-      await apply(transaction)
+      apply(transaction)
       await transaction.finish()
     }
   }
@@ -118,13 +120,13 @@ final class PurchaseManager {
       guard let transaction = try? checkVerified(result),
         transaction.productID == StoreProduct.removeAdsID
       else { continue }
-      owned = transaction.revocationDate == nil
+      owned = owned || transaction.revocationDate == nil
     }
     entitlementStore.applyPurchaseState(owned)
     return owned
   }
 
-  private func apply(_ transaction: Transaction) async {
+  private func apply(_ transaction: Transaction) {
     guard transaction.productID == StoreProduct.removeAdsID else { return }
     entitlementStore.applyPurchaseState(transaction.revocationDate == nil)
   }

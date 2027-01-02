@@ -1,9 +1,9 @@
-• Shortcuts on Home to the regional maps of countries you’ve visited
+• Statistics on regional maps now show your progress area by area
 
-• Countries with regional maps are marked in the country list
+• Much faster place search that also shows which place matched
 
-• Contact us about a map straight from the country and regional map screens
+• Buttons no longer move when an ad appears
 
-• “Remove Ads” now also unlocks four supporter map colours
+• Fixed ads that could appear at launch after buying “Remove Ads”
 
-• Clearer purchase and restore messages, with a retry when the store can’t be reached
+• Better protection for your travel records when they can’t be read

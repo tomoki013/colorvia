@@ -107,8 +107,8 @@ struct SubdivisionListView: View {
           Text(subdivision.code)
             .font(.caption)
             .foregroundStyle(ColorviaTheme.secondaryInk)
-          if searchResults[subdivision.id] != nil {
-            Text(L10n.placeMatchReason(searchText))
+          if let match = searchResults[subdivision.id] {
+            Text(L10n.placeMatchReason(match.localizedDisplayName))
               .font(.caption)
               .foregroundStyle(ColorviaTheme.secondaryInk)
           }
@@ -125,12 +125,11 @@ struct SubdivisionListView: View {
   }
 
   private var mapPreview: some View {
-    JapanMapView(
-      prefectures: appState.subdivisionGeometryByCountry[definition.countryCode, default: []],
+    SubdivisionMapView(
+      subdivisions: appState.subdivisionGeometryByCountry[definition.countryCode, default: []],
       visitedCodes: selection,
       compact: true,
-      visitedColor: appState.mapColor.color,
-      accessibilityLabel: L10n.text("subdivision.map_accessibility")
+      visitedColor: appState.mapColor.color
     )
     .frame(height: 210)
     .accessibilityHidden(true)

@@ -8,46 +8,27 @@ struct FranceDepartment: Identifiable, Codable, Hashable, Sendable {
   let groupCode: String
   let groupName: String
   let displayOrder: Int
-
-  var localizedName: String {
-    localizedNames?[Locale.current.language.languageCode?.identifier ?? "en"]
-      ?? localizedNames?["en"]
-      ?? nativeName
-  }
-
-  var searchableText: String {
-    [nativeName, code, id]
-      .joined(separator: " ")
-      .folding(
-        options: [.caseInsensitive, .widthInsensitive, .diacriticInsensitive],
-        locale: .current
-      )
-      .lowercased()
-  }
 }
 
 enum FranceDepartmentStore {
   static func load() async throws -> [FranceDepartment] {
-    guard
-      let url = Bundle.main.url(
-        forResource: "france-departments",
-        withExtension: "json"
-      )
-    else {
-      throw CocoaError(.fileNoSuchFile)
-    }
-    let data = try Data(contentsOf: url)
-    return try JSONDecoder().decode([FranceDepartment].self, from: data)
+    try await BundledJSON.load(resourceName: "france-departments")
   }
 }
 
-enum FranceMapStore {
-  static func load() async throws -> [MapPrefecture] {
-    guard let url = Bundle.main.url(forResource: "france-map", withExtension: "json")
-    else {
-      throw CocoaError(.fileNoSuchFile)
-    }
-    let data = try Data(contentsOf: url)
-    return try JSONDecoder().decode([MapPrefecture].self, from: data)
+extension FranceDepartment {
+  var recordableRegion: RecordableRegion {
+    RecordableRegion(
+      id: id,
+      countryCode: "FR",
+      code: code,
+      nativeName: nativeName,
+      localizedNames: localizedNames ?? ["en": nativeName, "fr": nativeName],
+      sourceUnitIDs: [id],
+      groupCode: groupCode,
+      localizedGroupNames: ["en": groupName, "fr": groupName],
+      displayOrder: displayOrder,
+      semanticType: .administrative
+    )
   }
 }
