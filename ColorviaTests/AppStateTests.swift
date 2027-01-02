@@ -849,12 +849,30 @@ struct AppStateTests {
 
   @MainActor
   @Test func adsWaitUntilRemoveAdsOwnershipIsKnown() {
-    let store = AdEntitlementStore()
+    let store = AdEntitlementStore(defaults: testDefaults())
     #expect(!store.allowsAds)
     store.applyPurchaseState(true)
     #expect(!store.allowsAds)
     store.applyPurchaseState(false)
     #expect(store.allowsAds)
+  }
+
+  @MainActor
+  @Test func bannerSpaceIsSettledBeforeStoreKitAnswers() {
+    let defaults = testDefaults()
+    let firstLaunch = AdEntitlementStore(defaults: defaults)
+    #expect(firstLaunch.reservesAdSpace)
+    firstLaunch.applyPurchaseState(false)
+    #expect(firstLaunch.reservesAdSpace)
+    firstLaunch.applyPurchaseState(true)
+    #expect(!firstLaunch.reservesAdSpace)
+
+    let ownerLaunch = AdEntitlementStore(defaults: defaults)
+    #expect(!ownerLaunch.reservesAdSpace)
+    #expect(!ownerLaunch.isAdFree)
+    #expect(!ownerLaunch.allowsAds)
+    ownerLaunch.applyPurchaseState(false)
+    #expect(ownerLaunch.reservesAdSpace)
   }
 
   @MainActor

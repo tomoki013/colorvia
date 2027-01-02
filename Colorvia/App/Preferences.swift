@@ -4,6 +4,7 @@ enum PreferenceKeys {
   static let onboardingCompleted = "onboarding.completed"
   static let appearance = "appearance"
   static let mapColor = "mapColor"
+  static let lastKnownAdFree = "ads.lastKnownAdFree"
 }
 
 enum MapColorPreference: String, Codable, CaseIterable, Sendable {

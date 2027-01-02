@@ -44,7 +44,7 @@ No account, backend, location, photo, or notification dependency is used.
 
 Debug builds use Google's official demo App ID and banner ID through
 `TestAdMobService`; Release serves production banners through
-`ProductionAdMobService`. The banner reserves no space until an ad has loaded.
+`ProductionAdMobService`. Banner space is reserved from the first frame.
 See `ADMOB.md`.
 
 Visit data is stored only in an atomic local JSON file through
