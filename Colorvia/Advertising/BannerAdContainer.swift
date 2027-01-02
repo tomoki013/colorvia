@@ -30,14 +30,22 @@ private struct BottomBannerAd: ViewModifier {
   }
 }
 
-/// Collapses completely unless the configured ad service has a renderable banner.
+/// Holds the banner's space from the first frame, whether or not an ad arrives.
+/// If the space only opened once an ad loaded, the controls above would move and
+/// the ad would land under a finger already on its way to a button.
 struct BannerAdContainer: View {
-  /// When false, no ad request is made.
+  private static let height: CGFloat = 58
+
+  /// When false, no space is kept and no ad request is made.
   let isEnabled: Bool
 
   @Environment(AdServiceController.self) private var adController
   @Environment(AdEntitlementStore.self) private var entitlementStore
   @State private var didLoadAd = false
+
+  private var reservesSpace: Bool {
+    isEnabled && adController.adsEnabled && entitlementStore.reservesAdSpace
+  }
 
   private var canRequest: Bool {
     isEnabled
@@ -46,7 +54,7 @@ struct BannerAdContainer: View {
   }
 
   var body: some View {
-    Group {
+    ZStack {
       if canRequest {
         BannerAdView { loaded in
           withAnimation(.easeOut(duration: 0.2)) {
@@ -55,13 +63,12 @@ struct BannerAdContainer: View {
         }
         .frame(width: 320, height: 50)
         .opacity(didLoadAd ? 1 : 0)
-        .frame(maxWidth: .infinity)
-        .frame(height: didLoadAd ? 58 : 0)
-        .clipped()
-        .background(ColorviaTheme.background.opacity(didLoadAd ? 1 : 0))
+        .allowsHitTesting(didLoadAd)
       }
     }
     .frame(maxWidth: .infinity)
+    .frame(height: reservesSpace ? Self.height : 0)
+    .background(ColorviaTheme.background)
     .accessibilityHidden(!didLoadAd)
   }
 }

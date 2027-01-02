@@ -184,10 +184,13 @@ final class AdServiceController {
   private(set) var canShowAds = false
   private(set) var isPrepared = false
   private(set) var isPrivacyOptionsRequired = false
+  /// False in builds configured without ads, which then reserve no banner space.
+  let adsEnabled: Bool
   private let service: any AdService
   private var preparation: Task<Void, Never>?
 
   init(configuration: AppConfiguration, service: (any AdService)? = nil) {
+    adsEnabled = configuration.adsEnabled
     if let service {
       self.service = service
     } else if configuration.adsEnabled {

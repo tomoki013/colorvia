@@ -1,8 +1,7 @@
 # AdMob integration
 
 Debug builds use Google's official demo App ID and banner unit ID through
-`TestAdMobService`. The banner collapses until it loads and is safe to click in
-test mode.
+`TestAdMobService`. The banner is safe to click in test mode.
 
 Release builds use `ProductionAdMobService` with the production identifiers in
 `Config/Release.xcconfig`:
@@ -18,7 +17,9 @@ ADMOB_BANNER_AD_UNIT_ID = ca-app-pub-8687520805381056/8545318350
 Anchored banners sit under the bottom sheet on the home map and on every
 regional map (`SubdivisionMapScreen`), never over the map or the plus button.
 Both are skipped when the window is shorter than 700 pt, measured live so a
-folding iPhone is re-evaluated when it opens or closes. The Remove Ads purchase hides
+folding iPhone is re-evaluated when it opens or closes. The 58 pt strip is kept
+from the first frame, and stays empty when no ad loads, so an arriving ad never
+moves the buttons above it or appears under a tap meant for them. The Remove Ads purchase hides
 every placement and also unlocks the four supporter map colours.
 
 ## Startup order
